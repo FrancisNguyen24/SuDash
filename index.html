@@ -90,7 +90,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v653</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v656</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -315,6 +315,13 @@
   }
   function stBad(st) { return !/^(normal|bình thường|binh thuong|ok|tốt|tot)$/i.test(String(st || '').trim()); }
   function stNorm(st) { var t = String(st || '').trim(); return /^(normal|bình thường|binh thuong|ok|tốt|tot)$/i.test(t) ? 'Normal' : /^(ng|hỏng|hong)$/i.test(t) ? 'Hỏng' : (t || 'Normal'); }
+  var EQ_G = [[/^(R\d|ROBOT)/, '🤖 Robot (R**)'], [/^(H\d|HOPPER)/, '🧺 Hopper (H**)'], [/^(M\d|MTC)/, '🌡 MTC (M**)'], [/^(G\d|GRINDER)/, '⚙ Grinder (G**)'], [/^(L\d|LOADER)/, '⬆ Loader (L**)'],
+    [/^(C\d|CONVEYOR)/, '➡ Conveyor (C**)'], [/^(A\d|AUTO)/, '🏷 Automarking (A**)'], [/^(MI\d?|MIXER)/, '🌀 Mixer (MI**)'], [/^(CA|CAM)/, '📷 Camera (CA**)']];
+  function eqGrp(x) {
+    var id = String(x.id || '').toUpperCase();
+    for (var i = 0; i < EQ_G.length; i++) if (EQ_G[i][0].test(id)) return EQ_G[i][1];
+    var m = id.match(/^[A-Z]+/); return m ? 'Nhóm ' + m[0] + '**' : 'Khác';
+  }
   function eqUnp(x) { var M = (S.data && S.data.lists && S.data.lists.mcs) || []; return !M.some(function (m) { return pairHas(x.pr, m.mc); }); }
   function drawEq(d) {
     var E = d.equip; if (!E || E.error) { $('main').innerHTML = note2('Chưa có dữ liệu thiết bị' + (E && E.error ? ': ' + esc(E.error) : '') + '.'); return; }
@@ -334,21 +341,51 @@
       var L = E.list.filter(function (x) { var n = stNorm(x.st); return (!S.eqF || (S.eqF === '__bad' ? stBad(x.st) : S.eqF === '__unp' ? eqUnp(x) : n === S.eqF)) && (!q || norm(x.id + ' ' + x.mf + ' ' + x.md + ' ' + x.sn + ' ' + x.pr).indexOf(q) >= 0); });
       L = L.map(function (x, i) { return { x: x, i: i, u: eqUnp(x) ? 0 : 1 }; }).sort(function (a, b2) { return a.u - b2.u || a.i - b2.i; }).map(function (o) { return o.x; });      // chưa ghép máy lên đầu
       var cnt = {}; E.logs.forEach(function (l) { cnt[String(l.e).toUpperCase()] = (cnt[String(l.e).toUpperCase()] || 0) + 1; });
-      var rows = L.slice(0, S.show).map(function (x) { var bad = stBad(x.st), unp = eqUnp(x), n = cnt[String(x.id).toUpperCase()] || 0; return '<tr class="' + (bad ? 'warn' : '') + '"><td><b>' + esc(x.id) + '</b></td><td>' + esc(x.mf) + '<br><span class="note">' + esc(x.md) + '</span></td><td>' + esc(x.sn) + '</td><td>' + (unp ? '<b style="color:#b45309">⚠ Chưa ghép máy</b>' + (x.pr && !/^other$/i.test(x.pr) ? '<br><span class="note">' + esc(x.pr) + '</span>' : '') : esc(x.pr)) + '</td><td class="' + (bad ? 'st-stop' : 'st-run') + '">' + esc(stNorm(x.st)) + '</td><td class="n">' + n + '</td><td><button class="mini" data-eq="' + esc(x.id) + '">📋 Chi tiết / cập nhật</button></td></tr>'; }).join('');
-      $('main').innerHTML = bar('<select id="eqF"><option value="">Mọi tình trạng</option><option value="__unp"' + (S.eqF === '__unp' ? ' selected' : '') + '>⚠ Chưa ghép máy ép (' + nUnp + ')</option><option value="__bad"' + (S.eqF === '__bad' ? ' selected' : '') + '>⚠ Khác bình thường</option>' + Object.keys(sts).sort().map(function (k) { return '<option' + (k === S.eqF ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select><span class="note">' + L.length + ' / ' + E.list.length + ' thiết bị · chưa ghép máy xếp trước</span>') + seg +
-        '<table><thead><tr><th>Mã</th><th>Hãng / Model</th><th>Serial</th><th>Máy đi kèm</th><th>Tình trạng</th><th class="n">Phiếu SC</th><th></th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="note">Không có.</td></tr>') + '</tbody></table>' + moreBtn(Math.min(S.show, L.length), L.length);
+      var rowOf = function (x) { var bad = stBad(x.st), unp = eqUnp(x), n = cnt[String(x.id).toUpperCase()] || 0; return '<tr class="' + (bad ? 'warn' : '') + '"><td><b>' + esc(x.id) + '</b></td><td>' + esc(x.mf) + '<br><span class="note">' + esc(x.md) + '</span></td><td>' + esc(x.sn) + '</td><td>' + (unp ? '<b style="color:#b45309">⚠ Chưa ghép máy</b>' + (x.pr && !/^other$/i.test(x.pr) ? '<br><span class="note">' + esc(x.pr) + '</span>' : '') : esc(x.pr)) + '</td><td class="' + (bad ? 'st-stop' : 'st-run') + '">' + esc(stNorm(x.st)) + '</td><td class="n">' + n + '</td><td><button class="mini" data-eq="' + esc(x.id) + '">📋 Chi tiết / cập nhật</button></td></tr>'; };
+      var G = {}, gAll = {}; E.list.forEach(function (x) { gAll[eqGrp(x)] = (gAll[eqGrp(x)] || 0) + 1; });
+      L.forEach(function (x) { var g = eqGrp(x); (G[g] = G[g] || []).push(x); });
+      var gNames = Object.keys(G).sort(function (a, b2) { var o = function (g) { for (var i = 0; i < EQ_G.length; i++) if (EQ_G[i][1] === g) return i; return 99; }; return o(a) - o(b2) || (a < b2 ? -1 : 1); });
+      if (S.eqG) gNames = gNames.filter(function (g) { return g === S.eqG; });
+      var shown = 0, tbls = gNames.map(function (g) {
+        var part = G[g].slice(0, Math.max(0, S.show - shown)); shown += part.length;
+        var nu = G[g].filter(eqUnp).length;
+        return part.length ? '<h3>' + esc(g) + ' <span class="note">(' + G[g].length + ' thiết bị' + (nu ? ' · ' + nu + ' chưa ghép máy' : '') + ')</span></h3><table><thead><tr><th>Mã</th><th>Hãng / Model</th><th>Serial</th><th>Máy đi kèm</th><th>Tình trạng</th><th class="n">Phiếu SC</th><th></th></tr></thead><tbody>' + part.map(rowOf).join('') + '</tbody></table>' : '';
+      }).join('');
+      var gSel = '<select id="eqG"><option value="">Tất cả nhóm</option>' + Object.keys(gAll).sort().map(function (g) { return '<option value="' + esc(g) + '"' + (g === S.eqG ? ' selected' : '') + '>' + esc(g) + ' – ' + gAll[g] + '</option>'; }).join('') + '</select>';
+      $('main').innerHTML = bar('<select id="eqF"><option value="">Mọi tình trạng</option><option value="__unp"' + (S.eqF === '__unp' ? ' selected' : '') + '>⚠ Chưa ghép máy ép (' + nUnp + ')</option><option value="__bad"' + (S.eqF === '__bad' ? ' selected' : '') + '>⚠ Khác bình thường</option>' + Object.keys(sts).sort().map(function (k) { return '<option' + (k === S.eqF ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' + gSel + '<span class="note">' + L.length + ' / ' + E.list.length + ' thiết bị · chưa ghép máy xếp trước</span>') + seg +
+        (tbls || '<p class="note">Không có.</p>') + moreBtn(Math.min(S.show, L.length), L.length);
+      $('eqG').onchange = function () { S.eqG = this.value; draw(); };
       $('eqF').onchange = function () { S.eqF = this.value; S.show = 200; draw(); };
     }
     bind(draw);
     $('eqSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.id === 'eqNew') { openEqNew(''); return; } S.eqV = b.dataset.v; draw(); };
     $('main').onclick = function (e) { var b = e.target.closest('[data-eq]'); if (b) { openEq(b.dataset.eq); return; } var n = e.target.closest('[data-new]'); if (n) openEqNew(n.dataset.new); };
   }
+  var EQ_PFX = { '🤖 Robot (R**)': 'R', '🧺 Hopper (H**)': 'H', '🌡 MTC (M**)': 'M', '⚙ Grinder (G**)': 'G', '⬆ Loader (L**)': 'L', '➡ Conveyor (C**)': 'C', '🏷 Automarking (A**)': 'A', '🌀 Mixer (MI**)': 'MI', '📷 Camera (CA**)': 'CA' };
+  /** mã mới nhất chưa có trong nhóm: số lớn nhất + 1, giữ kiểu viết (số 0 đầu, tiền tố) của mã đang có */
+  function eqNextId(grp) {
+    var L = (S.data.equip.list || []).filter(function (x) { return eqGrp(x) === grp; }), pc = {}, best = null, last = '';
+    L.forEach(function (x) { var m = String(x.id).toUpperCase().match(/^([A-Z]+)(\d+)$/); if (m) pc[m[1]] = (pc[m[1]] || 0) + 1; });
+    var pfx = Object.keys(pc).sort(function (a, b) { return pc[b] - pc[a]; })[0] || EQ_PFX[grp] || '';
+    if (!pfx) return { id: '', last: '' };
+    var mx = 0, w = 1, ids = {}; (S.data.equip.list || []).forEach(function (x) { ids[String(x.id).toUpperCase()] = 1; });
+    L.forEach(function (x) { var m = String(x.id).toUpperCase().match(/^([A-Z]+)(\d+)$/); if (m && m[1] === pfx) { var n = parseInt(m[2], 10); if (n >= mx) { mx = n; last = x.id; } w = Math.max(w, /^0/.test(m[2]) ? m[2].length : 1); } });
+    var n2 = mx + 1, s = String(n2); while (s.length < w) s = '0' + s;
+    while (ids[pfx + s]) { n2++; s = String(n2); while (s.length < w) s = '0' + s; }
+    return { id: pfx + s, last: last };
+  }
   function openEqNew(mc) {
     var d = S.data, mcs = ((d.lists && d.lists.mcs) || []);
-    $('uBody').innerHTML = '<b>＋ Thiết bị mới</b><div class="frm"><label class="w">Mã thiết bị * (vd ROBOT25)<input id="n_id" autocomplete="off"></label><label>Hãng<input id="n_mf" list="dlMf" autocomplete="off">' + dl('dlMf', uniq((d.equip.list || []).map(function (e) { return e.mf; }))) + '</label><label>Model<input id="n_md" list="dlMd" autocomplete="off">' + dl('dlMd', uniq((d.equip.list || []).map(function (e) { return e.md; }))) + '</label><label>Serial<input id="n_sn" autocomplete="off"></label><label>Tình trạng<select id="n_st">' + opts(['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'], 'Normal') + '</select></label><label class="w">📍 Máy ghép nối<select id="n_pr">' + opts([{ v: 'Other', t: 'Chưa ghép máy / để kho' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), mc || 'Other') + '</select></label></div>' +
+    $('uBody').innerHTML = '<b>＋ Thiết bị mới</b><div class="frm"><label class="w">① Nhóm thiết bị *<select id="n_gr">' + opts([{ v: '', t: '– Chọn nhóm trước –' }].concat(EQ_G.map(function (g) { return { v: g[1], t: g[1] }; })).concat([{ v: 'Khác', t: 'Khác (tự đặt mã)' }]), '') + '</select></label><label class="w">② Mã thiết bị * (gợi ý mã mới nhất chưa có, sửa được)<input id="n_id" autocomplete="off" disabled placeholder="Chọn nhóm để có gợi ý"></label><div class="note w" id="n_hint" style="grid-column:1/-1"></div><label>Hãng<input id="n_mf" list="dlMf" autocomplete="off">' + dl('dlMf', uniq((d.equip.list || []).map(function (e) { return e.mf; }))) + '</label><label>Model<input id="n_md" list="dlMd" autocomplete="off">' + dl('dlMd', uniq((d.equip.list || []).map(function (e) { return e.md; }))) + '</label><label>Serial<input id="n_sn" autocomplete="off"></label><label>Tình trạng<select id="n_st">' + opts(['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'], 'Normal') + '</select></label><label class="w">📍 Máy ghép nối<select id="n_pr">' + opts([{ v: 'Other', t: 'Chưa ghép máy / để kho' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), mc || 'Other') + '</select></label></div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button id="uNo">Đóng</button><button class="pri" id="uOk">💾 Lưu vào hàng đợi</button></div>';
+    $('n_gr').onchange = function () {
+      var g = this.value, i = $('n_id'), h = $('n_hint'); i.disabled = !g;
+      if (!g) { i.value = ''; h.textContent = ''; return; }
+      var r = g === 'Khác' ? { id: '', last: '' } : eqNextId(g); i.value = r.id; h.textContent = r.last ? 'Mã gần nhất trong nhóm: ' + r.last + ' → gợi ý ' + r.id : (r.id ? 'Nhóm chưa có thiết bị → gợi ý ' + r.id : 'Nhập mã tự đặt.'); i.focus();
+    };
     $('uNo').onclick = uClose;
     $('uOk').onclick = function () {
+      if (!v('n_gr')) { toast('Chọn nhóm thiết bị trước.', 'err'); return; }
       var id = v('n_id').replace(/\s+/g, '').toUpperCase(); if (!id) { toast('Nhập mã thiết bị.', 'err'); return; }
       if (d.equip.list.some(function (e) { return String(e.id).toUpperCase() === id; })) { toast('Mã ' + id + ' đã có.', 'err'); return; }
       var o = { id: id, mf: v('n_mf'), md: v('n_md'), sn: v('n_sn'), status: v('n_st'), pair: v('n_pr') }, pr = o.pair === 'Other' ? 'Other' : 'MC' + String(o.pair).replace(/\D/g, '').replace(/^0+/, '');
