@@ -88,7 +88,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v649</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v651</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -326,12 +326,12 @@
   function openEq(id) {
     var d = S.data, E = d.equip, x = E.list.filter(function (q) { return q.id === id; })[0]; if (!x) return;
     var K = String(id).toUpperCase(), logs = E.logs.filter(function (l) { return String(l.e).toUpperCase() === K; }), evs = (d.events || []).filter(function (e) { return String(e.ref).toUpperCase() === K; });
-    var stOpts = {}; E.list.forEach(function (q) { stOpts[q.st] = 1; }); ['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'].forEach(function (k) { stOpts[k] = 1; });
-    var mcs = ((d.lists && d.lists.mcs) || []), guess = mcs.filter(function (m) { var n = String(m.mc).replace(/^0+/, ''); return n && new RegExp('(^|\D)0*' + n + '(\D|$)').test(x.pr); })[0];
+    var stOpts = {}; ['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'].forEach(function (k) { stOpts[k] = 1; });
+    var mcs = ((d.lists && d.lists.mcs) || []), guess = mcs.filter(function (m) { return pairHas(x.pr, m.mc); })[0];
     var hist = logs.map(function (l) { return '<tr><td>' + esc(l.d) + '</td><td>' + esc(l.mc) + '</td><td><b>' + esc(l.is) + '</b>' + (l.ca ? '<br>Nguyên nhân: ' + esc(l.ca) : '') + (l.ac ? '<br>Đã làm: ' + esc(l.ac) : '') + '</td><td>' + esc(l.st) + '</td><td class="note">' + esc(l.id) + '</td></tr>'; }).join('');
     var evh = evs.map(function (e) { return '<tr><td>' + esc(e.at) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.text) + '</td><td>' + esc(e.by) + '</td></tr>'; }).join('');
     $('uBody').innerHTML = '<b>🧰 ' + esc(x.id) + '</b> · ' + esc(x.mf) + ' ' + esc(x.md) + '<br><span class="note">Serial: ' + esc(x.sn || '–') + ' · Máy đi kèm: ' + esc(x.pr || '–') + ' · Tình trạng: <b>' + esc(x.st) + '</b></span>' +
-      '<h4>Cập nhật tình trạng</h4><div class="frm"><label>Tình trạng mới<select id="q_st">' + opts(Object.keys(stOpts), x.st) + '</select></label><label>Ghi chú<input id="q_note" placeholder="vd Hỏng cảm biến, chờ thay…"></label>' +
+      '<h4>Cập nhật tình trạng / vị trí</h4><div class="frm"><label class="w">📍 Máy ghép nối (vị trí) – ghi vào nhật ký thiết bị và máy<select id="q_pr">' + opts([{ v: '', t: '– Giữ nguyên (' + (x.pr || 'chưa có') + ') –' }, { v: 'Other', t: 'Không ghép máy / để kho' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), '') + '</select></label><label>Tình trạng mới<select id="q_st">' + opts(Object.keys(stOpts), ({ 'OK': 'Normal', 'Bình thường': 'Normal', 'NG': 'Hỏng' })[x.st] || x.st) + '</select></label><label>Ghi chú<input id="q_note" placeholder="vd Hỏng cảm biến, chờ thay…"></label>' +
       '<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q_ev" checked style="width:auto"> Ghi thành sự kiện (liên kết theo mã thiết bị)</label>' +
       '<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q_inc" style="width:auto"> Tạo phiếu sự cố gắn thiết bị này (vào lịch sử, báo bảo trì)</label>' +
       '<label>Máy (cho phiếu sự cố)<select id="q_mc">' + opts([{ v: '', t: '– Chọn máy –' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), guess ? guess.mc : '') + '</select></label><label class="w">Mô tả sự cố (để trống = tự lấy từ tình trạng + ghi chú)<input id="q_is"></label></div>' +
@@ -343,8 +343,8 @@
     $('uOk').onclick = function () {
       var st = $('q_st').value, note = $('q_note').value.trim(), mc = $('q_inc').checked ? $('q_mc').value : '';
       if ($('q_inc').checked && !mc) { toast('Chọn máy để tạo phiếu sự cố.', 'err'); return; }
-      if (st === x.st && !note && !mc) { toast('Chưa có thay đổi nào.', 'err'); return; }
-      qPush('sdEquipUpdate', [{ id: x.id, status: st, note: note, event: $('q_ev').checked, incMc: mc, incIssue: $('q_is').value.trim() }], 'Thiết bị ' + x.id + ' → ' + st + (note ? ' (' + note + ')' : '') + (mc ? ' + phiếu sự cố' : '')).then(function () { x.st = st; uClose(); draw(); });
+      var pr = $('q_pr').value; if (st === x.st && !note && !mc && !pr) { toast('Chưa có thay đổi nào.', 'err'); return; }
+      qPush('sdEquipUpdate', [{ id: x.id, status: st, note: note, event: $('q_ev').checked, pair: pr, incMc: mc, incIssue: $('q_is').value.trim() }], 'Thiết bị ' + x.id + ' → ' + st + (note ? ' (' + note + ')' : '') + (pr ? ' · vị trí ' + (pr === 'Other' ? 'không ghép' : 'MC' + String(pr).replace(/\D/g, '').replace(/^0+/, '')) : '') + (mc ? ' + phiếu sự cố' : '')).then(function () { x.st = st; if (pr) x.pr = pr === 'Other' ? 'Other' : 'MC' + String(pr).replace(/\D/g, '').replace(/^0+/, ''); uClose(); draw(); });
     };
     $('dlgU').showModal();
   }
@@ -430,7 +430,15 @@
     $(pfx + 'L').onclick = function (e) { var a = e.target.closest('a[data-pd]'); if (!a) return; e.preventDefault(); arr.splice(+a.dataset.pd, 1); draw(); };
     draw();
   }
-  function eqOpts() { var E = (S.data && S.data.equip && S.data.equip.list) || []; return [{ v: '', t: '– Không / không rõ –' }].concat(E.map(function (e) { return { v: e.id, t: e.id + (e.md ? ' – ' + e.md : '') + (e.pr ? ' (' + e.pr + ')' : '') }; })); }
+  function pairHas(pr, mc) {
+    var n = String(mc || '').replace(/\D/g, '').replace(/^0+/, ''); if (!n) return false;
+    return String(pr || '').split(/[,;\/&\s]+/).some(function (t) { var m = t.toUpperCase().match(/^(?:MC)?[\-_.#]*0*(\d+)$/); return m && m[1] === n; });
+  }
+  function eqOpts(mc) {
+    var E = (S.data && S.data.equip && S.data.equip.list) || [], lb = function (e, star) { return { v: e.id, t: (star ? '★ ' : '') + e.id + (e.md ? ' – ' + e.md : '') + (e.pr ? ' (' + e.pr + ')' : '') }; };
+    var P = mc ? E.filter(function (e) { return pairHas(e.pr, mc); }) : [], R = E.filter(function (e) { return P.indexOf(e) < 0; });
+    return [{ v: '', t: '– Không / không rõ –' }].concat(P.map(function (e) { return lb(e, true); }), R.map(function (e) { return lb(e, false); }));
+  }
   function vendors() { var m = {}; ((S.data && S.data.inv.parts) || []).forEach(function (p) { if (p.vd) m[p.vd] = 1; }); return Object.keys(m).sort(); }
   function chips(arr, target) { return arr && arr.length ? '<div class="mv w" data-chips="' + target + '">' + arr.slice(0, 10).map(function (x) { return '<span style="cursor:pointer" data-v="' + esc(x) + '">' + esc(x) + '</span>'; }).join('') + '</div>' : ''; }
   function dl(id, arr) { return '<datalist id="' + id + '">' + (arr || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'; }
@@ -473,6 +481,7 @@
     };
     var add = $('fAdd'); if (add) { add.onclick = function () { addItem(); }; $('fMv').onclick = function (e) { var a = e.target.closest('a[data-del]'); if (!a) return; e.preventDefault(); F.items.splice(+a.dataset.del, 1); drawIn(S.data); }; }
     if (F.kind === 'def' && $('fpA')) partsBind('fp', F.parts, false);
+    if (F.kind === 'inc' && $('f_mc') && $('f_equip')) $('f_mc').onchange = function () { $('f_equip').innerHTML = opts(eqOpts(this.value), ''); };
     $('fSave').onclick = saveForm;
     $('main').onclick = function (e) { var s2 = e.target.closest('[data-v]'), g = s2 && s2.parentNode.dataset.chips; if (g) { $(g).value = s2.dataset.v; } };
   }
