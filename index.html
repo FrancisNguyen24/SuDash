@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SuDash">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1e3a8a">
+<title>SuDash ⚡</title>
+<style>
+  :root { --b:#1e3a8a; --bg:#f1f5f9; --line:#e2e8f0; --red:#dc2626; --grn:#15803d; --amb:#d97706; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.35 "Segoe UI",Arial,sans-serif; background:var(--bg); color:#0f172a; }
+  header { position:sticky; top:0; z-index:10; background:#fff; border-bottom:1px solid var(--line); padding:8px 12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  header h1 { margin:0; font-size:18px; color:var(--b); }
+  .chip { font-size:12px; padding:2px 8px; border-radius:10px; background:#e2e8f0; }
+  .chip.ok { background:#dcfce7; color:#166534; } .chip.err { background:#fee2e2; color:#991b1b; } .chip.wait { background:#fef3c7; color:#92400e; }
+  button, select, input { font:inherit; }
+  button { border:1px solid #cbd5e1; background:#fff; border-radius:8px; padding:5px 10px; cursor:pointer; }
+  button.pri { background:var(--b); color:#fff; border-color:var(--b); }
+  nav { display:flex; gap:6px; padding:8px 12px 0; }
+  nav button { border-radius:8px 8px 0 0; border-bottom:none; background:#e2e8f0; }
+  nav button.on { background:#fff; font-weight:600; color:var(--b); }
+  main { background:#fff; margin:0 12px 12px; border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:10px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
+  .bar input[type=search] { min-width:220px; padding:5px 8px; border:1px solid #cbd5e1; border-radius:8px; }
+  table { border-collapse:collapse; width:100%; }
+  th { position:sticky; top:49px; background:#1e3a8a; color:#fff; text-align:left; padding:6px 8px; font-weight:600; white-space:nowrap; }
+  td { border-bottom:1px solid var(--line); padding:5px 8px; vertical-align:top; }
+  td.n, th.n { text-align:right; }
+  tr.low td { background:#fef2f2; } tr.warn td { background:#fffbeb; }
+  .bar2 { height:8px; background:#e2e8f0; border-radius:4px; min-width:70px; overflow:hidden; } .bar2 i { display:block; height:100%; background:var(--grn); }
+  .note { color:#64748b; font-size:12px; }
+  dialog { border:1px solid #cbd5e1; border-radius:12px; padding:16px; width:min(520px,92vw); }
+  dialog label { display:block; margin:8px 0 2px; font-size:12px; color:#475569; } dialog input { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; }
+  .more { margin:10px 0; text-align:center; }
+  body { padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom); }
+  header { padding-top:calc(8px + env(safe-area-inset-top)); }
+  @media (max-width:700px) {
+    main { overflow-x:auto; margin:0 6px 12px; padding:6px; -webkit-overflow-scrolling:touch; }
+    th { position:static; } td, th { padding:6px 6px; font-size:13px; }
+    input, select, button { font-size:16px; } .bar input[type=search] { min-width:0; flex:1 1 100%; }
+    nav { padding:8px 6px 0; overflow-x:auto; } nav button { white-space:nowrap; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ SuDash</h1>
+  <span id="st" class="chip">Đang mở…</span>
+  <span id="at" class="chip"></span>
+  <span style="flex:1"></span>
+  <button class="pri" id="bRef" title="Tải dữ liệu mới nhất ngay">⟳ Cập nhật</button>
+  <button id="bCfg">⚙ Cài đặt</button>
+</header>
+<nav id="tabs">
+  <button data-t="inv" class="on">📦 Tồn kho</button>
+  <button data-t="log">📜 Nhật ký kho</button>
+  <button data-t="k30">🔩 30K khuôn</button>
+</nav>
+<main id="main"></main>
+
+<dialog id="dlg">
+  <b>⚙ Cài đặt SuDash</b>
+  <label>Link (exec) – lấy ở web chính: Tạo form ▸ Master & ISO ▸ 📲 SuDash</label><input id="cUrl" placeholder="https://script.google.com/macros/s/…/exec">
+  <label>Khoá</label><input id="cKey" placeholder="24 ký tự">
+  <label>Tự cập nhật mỗi (phút)</label><input id="cMin" type="number" min="1" max="120" value="5">
+  <p class="note">Dữ liệu lưu ngay trong trình duyệt của máy này, mở lại là có (kể cả khi mất mạng). SuDash chỉ đọc, không ghi gì về hệ thống.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;"><button id="cClr">Xóa dữ liệu đã lưu</button><button id="cNo">Đóng</button><button class="pri" id="cOk">Lưu & cập nhật</button></div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { tab: 'inv', data: null, q: '', dept: '', lowOnly: false, k30f: 'run', show: 200 };
+  var CFG = (function () { try { return JSON.parse(localStorage.getItem('sdCfg') || '{}'); } catch (e) { return {}; } })();
+  CFG.min = CFG.min || 5;
+  var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nf = function (v) { var n = Number(v); return isFinite(n) ? n.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : esc(v); };
+  var norm = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd'); };
+
+  // ---------- IndexedDB (lưu bản dữ liệu) ----------
+  var DB = null;
+  function dbOpen() { return new Promise(function (res, rej) { var r = indexedDB.open('sudash', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { DB = r.result; res(DB); }; r.onerror = function () { rej(r.error); }; }); }
+  function dbGet(k) { return new Promise(function (res) { try { var q = DB.transaction('kv').objectStore('kv').get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } }); }
+  function dbPut(k, v) { return new Promise(function (res) { try { var t = DB.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = function () { res(true); }; t.onerror = function () { res(false); }; } catch (e) { res(false); } }); }
+  function dbDel(k) { return new Promise(function (res) { try { var t = DB.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = function () { res(true); }; } catch (e) { res(false); } }); }
+
+  // ---------- Gọi script ----------
+  function post(body) {
+    body.type = 'sd'; body.key = CFG.key; body.host = (navigator.platform || 'PC').slice(0, 20);
+    return fetch(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'Lỗi không rõ'); return j; });
+  }
+  var busy = false;
+  function setSt(t, k) { var e = $('st'); e.textContent = t; e.className = 'chip ' + (k || ''); }
+  function refresh(force) {
+    if (busy) return Promise.resolve();
+    if (!CFG.url || !CFG.key) { setSt('Chưa cài đặt – bấm ⚙', 'err'); return Promise.resolve(); }
+    if (!navigator.onLine) { setSt('Offline – đang dùng dữ liệu đã lưu', 'wait'); return Promise.resolve(); }
+    busy = true; setSt('Đang kiểm tra…', 'wait');
+    var t0 = Date.now();
+    return post({ act: 'ver' }).then(function (v) {
+      if (!force && S.data && S.data.gen === v.gen) { setSt('Mới nhất ✓ (' + (Date.now() - t0) + 'ms)', 'ok'); return; }
+      setSt('Đang tải dữ liệu…', 'wait');
+      return post({ act: 'bundle' }).then(function (b) {
+        b.got = new Date().toLocaleString('vi-VN'); S.data = b; S.show = 200; return dbPut('bundle', b).then(function () { draw(); setSt('Đã cập nhật ✓ (' + ((Date.now() - t0) / 1000).toFixed(1) + 's)', 'ok'); });
+      });
+    }).catch(function (e) { setSt('Lỗi: ' + (e.message || e) + ' – đang dùng dữ liệu đã lưu', 'err'); })
+      .then(function () { busy = false; showAt(); });
+  }
+  function showAt() { $('at').textContent = S.data ? 'Dữ liệu: ' + (S.data.at || '') + ' · tải ' + (S.data.got || '') : 'Chưa có dữ liệu'; }
+
+  // ---------- Vẽ ----------
+  function draw() {
+    showAt();
+    var d = S.data, m = $('main');
+    if (!d) { m.innerHTML = '<p>Chưa có dữ liệu. Bấm <b>⚙ Cài đặt</b> dán link + khoá rồi <b>Lưu & cập nhật</b>.</p>'; return; }
+    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else drawK30(d);
+  }
+  function bar(extra) {
+    return '<div class="bar"><input type="search" id="q" placeholder="Tìm…" value="' + esc(S.q) + '">' + (extra || '') + '</div>';
+  }
+  function bind(redraw) {
+    var q = $('q'); if (q) { var t; q.oninput = function () { clearTimeout(t); var v = q.value; t = setTimeout(function () { S.q = v; S.show = 200; redraw(); var e = $('q'); e.focus(); e.setSelectionRange(v.length, v.length); }, 160); }; }
+    var more = $('more'); if (more) more.onclick = function () { S.show += 400; redraw(); };
+  }
+  function moreBtn(n, tot) { return n < tot ? '<div class="more"><button id="more">Xem thêm (' + (tot - n) + ')</button></div>' : ''; }
+
+  function drawInv(d) {
+    var parts = d.inv.parts, depts = {}; parts.forEach(function (p) { depts[p.dp] = 1; });
+    var q = norm(S.q);
+    var L = parts.filter(function (p) { return (!S.dept || p.dp === S.dept) && (!S.lowOnly || (p.mn > 0 && p.st < p.mn)) && (!q || norm(p.k + ' ' + p.n + ' ' + p.sp + ' ' + p.mo).indexOf(q) >= 0); });
+    var low = parts.filter(function (p) { return p.mn > 0 && p.st < p.mn; }).length;
+    var rows = L.slice(0, S.show).map(function (p) {
+      var lw = p.mn > 0 && p.st < p.mn;
+      return '<tr class="' + (lw ? 'low' : '') + '"><td>' + esc(p.dp) + '</td><td><b>' + esc(p.n) + '</b>' + (p.sp && p.sp !== p.n ? '<br><span class="note">' + esc(p.sp) + '</span>' : '') + (p.mo ? '<br><span class="note">' + esc(p.mo) + '</span>' : '') + '</td><td class="n">' + nf(p.mn) + '</td><td class="n"><b>' + nf(p.st) + '</b></td><td class="n">' + nf(p.ii) + '</td><td class="n">' + nf(p.oo) + '</td><td>' + esc(p.ld) + '</td></tr>';
+    }).join('');
+    $('main').innerHTML = bar('<select id="dp"><option value="">Tất cả phòng</option>' + Object.keys(depts).sort().map(function (k) { return '<option' + (k === S.dept ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
+      '<label><input type="checkbox" id="lw"' + (S.lowOnly ? ' checked' : '') + '> chỉ món dưới tồn tối thiểu (' + low + ')</label><span class="note">' + L.length + ' / ' + parts.length + ' món</span>') +
+      '<table><thead><tr><th>Phòng</th><th>Linh kiện</th><th class="n">Tối thiểu</th><th class="n">Tồn</th><th class="n">Nhập</th><th class="n">Xuất</th><th>Giao hàng</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="note">Không có.</td></tr>') + '</tbody></table>' + moreBtn(Math.min(S.show, L.length), L.length);
+    bind(draw); $('dp').onchange = function () { S.dept = this.value; S.show = 200; draw(); }; $('lw').onchange = function () { S.lowOnly = this.checked; S.show = 200; draw(); };
+  }
+  function drawLog(d) {
+    var q = norm(S.q), L = d.inv.log.filter(function (l) { return !q || norm(l.n + ' ' + l.ds + ' ' + l.d + ' ' + l.by).indexOf(q) >= 0; });
+    var rows = L.slice(0, S.show).map(function (l) { return '<tr><td>' + esc(l.d) + '</td><td><b>' + esc(l.n) + '</b></td><td>' + esc(l.ds) + '</td><td class="n">' + (l.i ? '+' + nf(l.i) : '') + '</td><td class="n">' + (l.o ? '−' + nf(l.o) : '') + '</td><td>' + esc(l.by) + '</td></tr>'; }).join('');
+    $('main').innerHTML = bar('<span class="note">' + L.length + ' / ' + d.inv.log.length + ' dòng (mới nhất trước)</span>') +
+      '<table><thead><tr><th>Ngày</th><th>Linh kiện</th><th>Mô tả</th><th class="n">Nhập</th><th class="n">Xuất</th><th>Phụ trách</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="note">Không có.</td></tr>') + '</tbody></table>' + moreBtn(Math.min(S.show, L.length), L.length);
+    bind(draw);
+  }
+  function drawK30(d) {
+    var K = d.k30 || {}, list = K.list || [], lim = K.limit || 30000, q = norm(S.q);
+    if (K.error) { $('main').innerHTML = '<p class="note">Lỗi dữ liệu 30K: ' + esc(K.error) + '</p>'; return; }
+    var L = list.filter(function (x) { return (S.k30f === 'all' || (S.k30f === 'run' ? x.running : S.k30f === 'warn' ? x.pct >= 80 : x.over)) && (!q || norm(x.code + ' ' + x.item + ' ' + x.name + ' ' + x.mc).indexOf(q) >= 0); });
+    var rows = L.slice(0, S.show).map(function (x) {
+      var cls = x.over ? 'low' : x.pct >= 80 ? 'warn' : '', pct = Math.min(100, Math.max(0, x.pct || 0));
+      return '<tr class="' + cls + '"><td><b>' + esc(x.item) + '</b><br><span class="note">' + esc(x.name) + '</span></td><td>' + esc(x.mc) + '</td><td class="n"><b>' + nf(x.since) + '</b> / ' + nf(lim) + '<div class="bar2"><i style="width:' + pct + '%;background:' + (x.over ? 'var(--red)' : x.pct >= 80 ? 'var(--amb)' : 'var(--grn)') + '"></i></div></td><td class="n">' + nf(Math.round(x.pct || 0)) + '%</td><td class="n">' + nf(x.perDay) + '</td><td class="n">' + (x.daysLeft == null ? '' : nf(x.daysLeft)) + '</td><td>' + esc(x.last) + '</td><td>' + esc(x.planText) + '</td></tr>';
+    }).join('');
+    $('main').innerHTML = bar('<select id="kf"><option value="run"' + (S.k30f === 'run' ? ' selected' : '') + '>Đang chạy</option><option value="warn"' + (S.k30f === 'warn' ? ' selected' : '') + '>Từ 80%</option><option value="over"' + (S.k30f === 'over' ? ' selected' : '') + '>Quá hạn</option><option value="all"' + (S.k30f === 'all' ? ' selected' : '') + '>Tất cả</option></select><span class="note">' + L.length + ' / ' + list.length + ' khuôn · tính lúc ' + esc(K.at || '') + '</span>') +
+      '<table><thead><tr><th>Mã hàng</th><th>Máy</th><th class="n">Shot từ lần bảo trì cuối</th><th class="n">%</th><th class="n">Shot/ngày</th><th class="n">Còn (ngày)</th><th>Bảo trì cuối</th><th>Kế hoạch</th></tr></thead><tbody>' + (rows || '<tr><td colspan="8" class="note">Không có.</td></tr>') + '</tbody></table>' + moreBtn(Math.min(S.show, L.length), L.length);
+    bind(draw); $('kf').onchange = function () { S.k30f = this.value; S.show = 200; draw(); };
+  }
+
+  // ---------- Sự kiện ----------
+  $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x === b ? 'on' : ''; }); draw(); };
+  $('bRef').onclick = function () { refresh(true); };
+  $('bCfg').onclick = function () { $('cUrl').value = CFG.url || ''; $('cKey').value = CFG.key || ''; $('cMin').value = CFG.min || 5; $('dlg').showModal(); };
+  $('cNo').onclick = function () { $('dlg').close(); };
+  $('cOk').onclick = function () { CFG.url = $('cUrl').value.trim(); CFG.key = $('cKey').value.trim(); CFG.min = Math.max(1, +$('cMin').value || 5); localStorage.setItem('sdCfg', JSON.stringify(CFG)); $('dlg').close(); schedule(); refresh(true); };
+  $('cClr').onclick = function () { dbDel('bundle').then(function () { S.data = null; draw(); }); };
+  window.addEventListener('online', function () { refresh(false); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(false); });
+  var timer = null;
+  function schedule() { if (timer) clearInterval(timer); timer = setInterval(function () { refresh(false); }, (CFG.min || 5) * 60000); }
+
+  // ---------- Khởi động: mở là có ngay dữ liệu đã lưu, rồi cập nhật nền ----------
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) { /* bỏ qua */ } }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* bỏ qua */ }
+  dbOpen().then(function () { return dbGet('bundle'); }).then(function (b) { if (b) S.data = b; draw(); schedule(); setSt(navigator.onLine ? 'Sẵn sàng' : 'Offline', navigator.onLine ? '' : 'wait'); refresh(false); })
+    .catch(function () { draw(); schedule(); refresh(false); });
+})();
+</script>
+</body>
+</html>
