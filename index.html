@@ -36,7 +36,7 @@
   .bar2 { height:8px; background:#e2e8f0; border-radius:4px; min-width:70px; overflow:hidden; } .bar2 i { display:block; height:100%; background:var(--grn); }
   .note { color:#64748b; font-size:12px; }
   dialog { border:1px solid #cbd5e1; border-radius:12px; padding:16px; width:min(520px,92vw); }
-  dialog label { display:block; margin:8px 0 2px; font-size:12px; color:#475569; } dialog input { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; }
+  dialog label { display:block; margin:8px 0 2px; font-size:12px; color:#475569; } dialog input, dialog select { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; }
   .more { margin:10px 0; text-align:center; }
   .seg { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; } .seg button.on { background:var(--b); color:#fff; border-color:var(--b); }
   .frm { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:8px 12px; max-width:900px; }
@@ -65,7 +65,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v646</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -96,7 +96,7 @@
   <label>Link (exec) – lấy ở web chính: Tạo form ▸ Master & ISO ▸ 📲 SuDash</label><input id="cUrl" placeholder="https://script.google.com/macros/s/…/exec">
   <label>Khoá</label><input id="cKey" placeholder="24 ký tự">
   <label>Khoá ghi (để nhập liệu – lấy cùng chỗ với Khoá)</label><input id="cWKey" placeholder="24 ký tự">
-  <label>Người nhập (tên sẽ ghi vào hệ thống)</label><input id="cWho" placeholder="vd Quân 7676 IN">
+  <label>Người nhập (chọn tên của bạn trong danh sách)</label><select id="cWho"></select>
   <label>Tự cập nhật mỗi (phút)</label><input id="cMin" type="number" min="1" max="120" value="5">
   <p class="note">Dữ liệu lưu ngay trong trình duyệt của máy này, mở lại là có (kể cả khi mất mạng). SuDash chỉ đọc, không ghi gì về hệ thống.</p>
   <div style="display:flex;gap:8px;justify-content:flex-end;"><button id="cClr">Xóa dữ liệu đã lưu</button><button id="cNo">Đóng</button><button class="pri" id="cOk">Lưu & cập nhật</button></div>
@@ -351,20 +351,23 @@
     var M = HUB().members || [], me = cur || CFG.who || '', has = M.some(function (m) { return m.name === me; });
     return '<option value="">Chọn người…</option>' + M.map(function (m) { return '<option value="' + esc(m.name) + '"' + (m.name === me ? ' selected' : '') + '>' + esc(m.name) + (m.pb ? ' (' + esc(m.pb) + ')' : '') + '</option>'; }).join('') + (me && !has ? '<option selected>' + esc(me) + '</option>' : '');
   }
+  function eqOpts() { var E = (S.data && S.data.equip && S.data.equip.list) || []; return [{ v: '', t: '– Không / không rõ –' }].concat(E.map(function (e) { return { v: e.id, t: e.id + (e.md ? ' – ' + e.md : '') + (e.pr ? ' (' + e.pr + ')' : '') }; })); }
+  function vendors() { var m = {}; ((S.data && S.data.inv.parts) || []).forEach(function (p) { if (p.vd) m[p.vd] = 1; }); return Object.keys(m).sort(); }
+  function chips(arr, target) { return arr && arr.length ? '<div class="mv w" data-chips="' + target + '">' + arr.slice(0, 10).map(function (x) { return '<span style="cursor:pointer" data-v="' + esc(x) + '">' + esc(x) + '</span>'; }).join('') + '</div>' : ''; }
   function dl(id, arr) { return '<datalist id="' + id + '">' + (arr || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'; }
   function drawIn(d) {
     var L = (d && d.lists) || { mcs: [], ev: [] }, mcs = [{ v: '', t: '– Chọn máy –' }].concat(L.mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; }));
     var seg = [['inc', '🛠 Sự cố'], ['def', '⚠ Defect'], ['stk', '📦 Nhập / Xuất kho'], ['ev', '🗓 Sự kiện'], ['item', '🔄 Đổi mã hàng'], ['mold', '🧪 Kiểm tra khuôn'], ['leave', '🌴 Nghỉ phép']].map(function (k) { return '<button data-k="' + k[0] + '" class="' + (F.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('');
     var who = esc(CFG.who || ''), h = '', photo = '<label class="w">Ảnh (chụp hoặc chọn từ thư viện)<input type="file" id="fPh" accept="image/*"><img id="fPv" class="pv" style="display:' + (F.photo ? 'block' : 'none') + '" src="' + (F.photo ? F.photo.url : '') + '"></label>';
-    if (F.kind === 'inc') h = '<label>Máy *<select id="f_mc">' + opts(mcs, '') + '</select></label><label>Thiết bị<input id="f_equip" placeholder="vd Robot, chiller…"></label><label>Người báo *<select id="f_pic">' + memOpts() + '</select></label><label class="w">Mô tả sự cố *<textarea id="f_issue"></textarea></label>' + photo;
-    else if (F.kind === 'def') h = '<label>Ngày<input type="date" id="f_date" value="' + today() + '"></label><label>Máy *<select id="f_mc">' + opts(mcs, '') + '</select></label><label>Mã hàng<input id="f_part" list="dlCodes" autocomplete="off"></label><label>Người phụ trách<select id="f_pic">' + memOpts() + '</select></label><label class="w">Vấn đề / lỗi * (chọn gợi ý hoặc gõ)<input id="f_def" list="dlDefs" autocomplete="off" placeholder="vd Short mold, Flash, Bavia…"></label>' + dl('dlCodes', HUB().itemCodes) + dl('dlDefs', HUB().defectNames) + '<label>Việc đã làm<input id="f_act"></label><label>Trạng thái<select id="f_st">' + opts([{ v: 'Dang xu ly', t: 'Đang xử lý' }, { v: 'Hoan thanh', t: 'Hoàn thành' }], 'Dang xu ly') + '</select></label>' + photo;
+    if (F.kind === 'inc') h = '<label>Máy *<select id="f_mc">' + opts(mcs, '') + '</select></label><label>Thiết bị<select id="f_equip">' + opts(eqOpts(), '') + '</select></label><label>Người báo *<select id="f_pic">' + memOpts() + '</select></label><label class="w">Mô tả sự cố *<textarea id="f_issue"></textarea></label>' + photo;
+    else if (F.kind === 'def') h = '<label>Ngày<input type="date" id="f_date" value="' + today() + '"></label><label>Máy *<select id="f_mc">' + opts(mcs, '') + '</select></label><label>Mã hàng<input id="f_part" list="dlCodes" autocomplete="off"></label><label>Người phụ trách<select id="f_pic">' + memOpts() + '</select></label><label class="w">Vấn đề / lỗi * (bấm gợi ý bên dưới hoặc gõ)<input id="f_def" list="dlDefs" autocomplete="off" placeholder="vd Short mold, Flash, Bavia…"></label>' + chips(HUB().defectNames, 'f_def') + '<label>Kết quả<select id="f_res">' + opts([{ v: '', t: '–' }, 'OK', 'NG', 'CNDB'], '') + '</select></label>' + dl('dlCodes', HUB().itemCodes) + dl('dlDefs', HUB().defectNames) + '<label>Việc đã làm<input id="f_act"></label><label>Trạng thái<select id="f_st">' + opts([{ v: 'Dang xu ly', t: 'Đang xử lý' }, { v: 'Hoan thanh', t: 'Hoàn thành' }], 'Dang xu ly') + '</select></label>' + photo;
     else if (F.kind === 'stk') {
       var names = d ? d.inv.parts : [];
       h = '<label>Loại<select id="f_type"><option value="out">Xuất kho</option><option value="in">Nhập kho</option></select></label><label>Ngày<input type="date" id="f_date" value="' + today() + '"></label>' +
         '<label class="w">Linh kiện (gõ để tìm)<input id="f_item" list="dlParts" autocomplete="off" placeholder="gõ tên…"><datalist id="dlParts">' + names.slice(0, 3000).map(function (p) { return '<option value="' + esc(p.n) + '">'; }).join('') + '</datalist></label>' +
         '<label>Số lượng<input type="number" id="f_qty" min="0" step="any" inputmode="decimal"></label><label style="align-self:end"><button type="button" id="fAdd">＋ Thêm vào phiếu</button></label>' +
         '<div class="w mv" id="fMv">' + F.items.map(function (x, i) { return '<span>' + esc(x.name) + ' × ' + nf(x.qty) + ' <a href="#" data-del="' + i + '">✕</a></span>'; }).join('') + '</div>' +
-        '<label class="w">Mô tả<input id="f_desc" placeholder="vd Thay MC09, bổ sung tồn kho…"></label><label>NCC (khi nhập)<input id="f_vendor"></label><label>Người nhập<select id="f_pic">' + memOpts() + '</select></label>';
+        '<label class="w">Mô tả<input id="f_desc" placeholder="vd Thay MC09, bổ sung tồn kho…"></label><label>NCC (khi nhập)<select id="f_vendor">' + opts([{ v: '', t: '– Chọn NCC –' }].concat(vendors().map(function (x) { return { v: x, t: x }; })), '') + '</select></label><label>Người nhập<select id="f_pic">' + memOpts() + '</select></label>';
     } else if (F.kind === 'item') {
       h = '<label>Ngày<input type="date" id="f_date" value="' + today() + '"></label><label>Máy *<select id="f_mc">' + opts(mcs, '') + '</select></label><label class="w">Mã hàng mới *<input id="f_code" list="dlItems" autocomplete="off"><datalist id="dlItems">' + (HUB().itemCodes || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></label>';
     } else if (F.kind === 'mold') {
@@ -372,12 +375,13 @@
       h = mk.length ? '<label class="w">Khuôn / mã hàng *<select id="f_mold">' + mk.map(function (m, i) { return '<option value="' + i + '">' + esc(m.item + ' · ' + (m.label || m.mc) + ' · ' + m.dateText + (m.done ? ' ✓ đã kiểm' : '')) + '</option>'; }).join('') + '</select></label><label>Kết quả<select id="f_res"><option>OK</option><option>NG – cần sửa</option></select></label><label class="w">Ghi chú<input id="f_note" placeholder="Vệ sinh, kiểm tra chốt đẩy, nước làm mát…"></label>' + photo : '<p class="note">Không có khuôn nào cần kiểm tra trong lịch sắp tới.</p>';
     } else if (F.kind === 'leave') {
       h = '<label class="w">Nhân sự *<select id="f_who">' + (HUB().people || []).map(function (p) { return '<option value="' + esc(p.msnv) + '">' + esc(p.name + ' · ' + p.msnv + ' · ' + p.dept) + '</option>'; }).join('') + '</select></label><label>Từ ngày<input type="date" id="f_from" value="' + today() + '"></label><label>Đến ngày<input type="date" id="f_to" value="' + today() + '"></label><label>Loại<select id="f_lt">' + opts(HUB().leaveTypes || [], '') + '</select></label><label>Nửa ngày<select id="f_half"><option value="">Cả ngày</option><option>Sáng</option><option>Chiều</option></select></label><label class="w">Lý do<input id="f_reason"></label>';
-    } else h = '<label>Loại<select id="f_evt">' + opts(L.ev.length ? L.ev : ['Sự kiện khác'], '') + '</select></label><label>Số PO / PR / tham chiếu<input id="f_ref"></label><label>Mã hàng<input id="f_item" list="dlCodes" autocomplete="off">' + dl('dlCodes', HUB().itemCodes) + '</label><label>Máy<select id="f_mc">' + opts([{ v: '', t: '– Không –' }].concat(mcs.slice(1)), '') + '</select></label><label>Ngày dự kiến / hạn<input type="date" id="f_eta"></label><label class="w">Nội dung *<textarea id="f_text"></textarea></label>' + photo;
+    } else h = '<label>Loại<select id="f_evt">' + opts(L.ev.length ? L.ev : ['Sự kiện khác'], '') + '</select></label><label>Số PO / PR / thiết bị (chọn hoặc gõ)<input id="f_ref" list="dlRefs" autocomplete="off">' + dl('dlRefs', (HUB().expected || []).map(function (x) { return x.po; }).filter(Boolean).concat(((S.data.equip && S.data.equip.list) || []).map(function (e) { return e.id; }))) + '</label><label>Mã hàng<input id="f_item" list="dlCodes" autocomplete="off">' + dl('dlCodes', HUB().itemCodes) + '</label><label>Máy<select id="f_mc">' + opts([{ v: '', t: '– Không –' }].concat(mcs.slice(1)), '') + '</select></label><label>Ngày dự kiến / hạn<input type="date" id="f_eta"></label><label class="w">Nội dung *<textarea id="f_text"></textarea></label>' + photo;
     $('main').innerHTML = '<div class="seg" id="fSeg">' + seg + '</div><div class="frm">' + h + '</div><div style="margin:12px 0"><button class="pri" id="fSave">💾 Lưu vào hàng đợi</button> <span class="note">Lưu là xong ngay, SuDash tự gửi lên hệ thống khi có mạng. Tên người nhập và Khoá ghi cài ở ⚙.</span></div>' + (CFG.wkey ? '' : '<p class="note" style="color:#b91c1c">⚠ Chưa có Khoá ghi – bấm ⚙ Cài đặt để dán, nếu không sẽ không gửi được.</p>');
     $('fSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; F.kind = b.dataset.k; F.photo = null; F.items = []; drawIn(S.data); };
     var ph = $('fPh'); if (ph) ph.onchange = function () { var f = this.files[0]; if (!f) return; photoPick(f).then(function (p) { F.photo = p; var v = $('fPv'); v.src = p.url; v.style.display = 'block'; }).catch(function (er) { toast(er.message, 'err'); }); };
     var add = $('fAdd'); if (add) { add.onclick = function () { addItem(); }; $('fMv').onclick = function (e) { var a = e.target.closest('a[data-del]'); if (!a) return; e.preventDefault(); F.items.splice(+a.dataset.del, 1); drawIn(S.data); }; }
     $('fSave').onclick = saveForm;
+    $('main').onclick = function (e) { var s2 = e.target.closest('[data-v]'), g = s2 && s2.parentNode.dataset.chips; if (g) { $(g).value = s2.dataset.v; } };
   }
   function addItem() {
     var nm = $('f_item').value.trim(), q = +$('f_qty').value, p = ((S.data && S.data.inv.parts) || []).filter(function (x) { return x.n === nm; })[0];
@@ -395,7 +399,7 @@
       fn = 'submitRepairRequest'; args = [{ mcNo: v('f_mc'), equip: v('f_equip') || '-', issue: v('f_issue'), reporter: v('f_pic'), base64Image: ph ? ph.base64 : undefined, imageType: ph ? ph.type : undefined }]; label = 'Sự cố ' + v('f_mc') + ': ' + v('f_issue');
     } else if (k === 'def') {
       if (!v('f_mc') || !v('f_def')) { toast('Chọn máy và nhập vấn đề.', 'err'); return; }
-      fn = 'submitDefectTicket'; args = [{ date: v('f_date'), mc: v('f_mc'), partCode: v('f_part'), defect: v('f_def'), result: '', action: v('f_act'), pic: v('f_pic'), status: v('f_st'), parts: [], std: [], base64Image: ph ? ph.base64 : undefined, imageType: ph ? ph.type : undefined }]; label = 'Defect ' + v('f_mc') + ': ' + v('f_def');
+      fn = 'submitDefectTicket'; args = [{ date: v('f_date'), mc: v('f_mc'), partCode: v('f_part'), defect: v('f_def'), result: v('f_res'), action: v('f_act'), pic: v('f_pic'), status: v('f_st'), parts: [], std: [], base64Image: ph ? ph.base64 : undefined, imageType: ph ? ph.type : undefined }]; label = 'Defect ' + v('f_mc') + ': ' + v('f_def');
     } else if (k === 'stk') {
       if (!F.items.length) { toast('Thêm ít nhất 1 linh kiện vào phiếu.', 'err'); return; }
       var ty = v('f_type'); fn = 'inventoryMove'; args = [{ type: ty, date: v('f_date'), items: F.items, desc: v('f_desc'), vendor: ty === 'in' ? v('f_vendor') : '', pic: v('f_pic') }]; label = (ty === 'in' ? 'Nhập' : 'Xuất') + ' kho: ' + F.items.map(function (x) { return x.name + ' × ' + x.qty; }).join(', ');
@@ -444,7 +448,7 @@
   // ---------- Sự kiện ----------
   $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; S.tab = b.dataset.t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x === b ? 'on' : ''; }); draw(); };
   $('bRef').onclick = function () { refresh(true); };
-  $('bCfg').onclick = function () { $('cUrl').value = CFG.url || ''; $('cKey').value = CFG.key || ''; $('cMin').value = CFG.min || 5; $('cWKey').value = CFG.wkey || ''; $('cWho').value = CFG.who || ''; $('dlg').showModal(); };
+  $('bCfg').onclick = function () { $('cUrl').value = CFG.url || ''; $('cKey').value = CFG.key || ''; $('cMin').value = CFG.min || 5; $('cWKey').value = CFG.wkey || ''; var mem = (HUB().members || []).map(function (m) { return m.name; }); if (CFG.who && mem.indexOf(CFG.who) < 0) mem.unshift(CFG.who); $('cWho').innerHTML = '<option value="">– Chưa chọn –</option>' + mem.map(function (n) { return '<option' + (n === CFG.who ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); $('dlg').showModal(); };
   $('cNo').onclick = function () { $('dlg').close(); };
   $('cOk').onclick = function () { CFG.url = $('cUrl').value.trim(); CFG.key = $('cKey').value.trim(); CFG.min = Math.max(1, +$('cMin').value || 5); CFG.wkey = $('cWKey').value.trim(); CFG.who = $('cWho').value.trim(); localStorage.setItem('sdCfg', JSON.stringify(CFG)); $('dlg').close(); schedule(); refresh(true); };
   $('cClr').onclick = function () { dbDel('bundle').then(function () { S.data = null; draw(); }); };
