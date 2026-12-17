@@ -90,7 +90,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v656</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v657</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -166,7 +166,7 @@
       if (!force && S.data && S.data.gen === v.gen) { setSt('Mới nhất ✓ (' + (Date.now() - t0) + 'ms)', 'ok'); return; }
       setSt('Đang tải phần nhẹ…', 'wait');
       return post({ act: 'core' }).then(function (a) {
-        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events'];
+        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items'];
         nd.inv = { parts: a.inv.parts, log: (old.inv && old.inv.log) || [], depts: (old.inv && old.inv.depts) || [] };
         KS.forEach(function (k) { if (old[k] !== undefined) nd[k] = old[k]; });
         nd.gen = ''; nd.got = new Date().toLocaleString('vi-VN'); S.data = nd; S.show = 200; dbPut('bundle', nd);
@@ -196,7 +196,7 @@
     showAt();
     var d = S.data, m = $('main');
     if (!d && S.tab !== 'q') { m.innerHTML = '<p>Chưa có dữ liệu. Bấm <b>⚙ Cài đặt</b> dán link + khoá rồi <b>Lưu & cập nhật</b>.</p>'; return; }
-    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
+    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
   }
   function bar(extra) {
     return '<div class="bar"><input type="search" id="q" placeholder="Tìm…" value="' + esc(S.q) + '">' + (extra || '') + '</div>';
@@ -242,7 +242,7 @@
   function goTab(t) { S.tab = t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x.dataset.t === t ? 'on' : ''; }); syncNav(); draw(); try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ } }
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
   function openMore() {
-    var T = [['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
+    var T = [['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
     $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid" style="margin-top:10px">' + T.map(function (x) { return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
     $('mNo').onclick = function () { $('dlgM').close(); };
     $('mBody').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { $('dlgM').close(); goTab(b.dataset.g); } };
@@ -438,6 +438,50 @@
     $('main').innerHTML = bar('<select id="evT"><option value="">Tất cả loại</option>' + Object.keys(types).sort().map(function (k) { return '<option' + (k === S.evT ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select><span class="note">' + L.length + ' / ' + E.length + ' sự kiện (mới nhất trước)</span>') +
       '<table><thead><tr><th>Thời gian</th><th>Loại</th><th>Nội dung</th><th>Hạn</th><th>Người</th><th>File</th></tr></thead><tbody>' + (rows || '<tr><td colspan="6" class="note">Không có.</td></tr>') + '</tbody></table>' + moreBtn(Math.min(S.show, L.length), L.length);
     bind(draw); $('evT').onchange = function () { S.evT = this.value; S.show = 200; draw(); };
+  }
+  function nz(t) { return String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function pdDate(t) {      // dd/MM/yyyy hoặc yyyy-MM-dd -> Date (0h) hoặc null
+    var m = String(t || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/), n;
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    n = String(t || '').match(/(\d{4})-(\d{2})-(\d{2})/); return n ? new Date(+n[1], +n[2] - 1, +n[3]) : null;
+  }
+  function pdList(d) {      // mã đang chạy / có kế hoạch + mã khác trong danh mục (tìm)
+    var A = (d.items && d.items.length) ? d.items : [], seen = {}; A.forEach(function (x) { seen[nz(x.c)] = 1; });
+    var rest = ((d.hub && d.hub.itemCodes) || []).filter(function (c) { return !seen[nz(c)]; }).map(function (c) { return { c: c, k: nz(c), n: '', m: '', t: 0, tm: [], dy: [], p: [], l: '', off: 1 }; });
+    return { act: A, rest: rest };
+  }
+  function drawPd(d) {
+    var q = norm(S.q), P = pdList(d), L = P.act.filter(function (x) { return !q || norm(x.c + ' ' + x.n + ' ' + x.m).indexOf(q) >= 0; });
+    if (q) L = L.concat(P.rest.filter(function (x) { return norm(x.c).indexOf(q) >= 0; }).slice(0, 40));
+    var tot = P.act.reduce(function (a, x) { return a + (x.t || 0); }, 0);
+    var rows = L.slice(0, S.show).map(function (x) {
+      var nx = x.p && x.p[0];
+      return '<tr data-pd="' + esc(x.c) + '" style="cursor:pointer"><td><b>' + esc(x.c) + '</b><br><span class="note">' + esc(x.n || (x.off ? 'không chạy gần đây' : '')) + '</span></td><td class="n"><b>' + (x.t ? nf(x.t) : '–') + '</b>' + (x.tm && x.tm.length ? '<br><span class="note">' + esc(x.tm.join(', ')) + '</span>' : '') + '</td><td>' + (nx ? esc(nx.d) + ' · ' + esc(nx.mc) + '<br><span class="note">' + nf(nx.q) + ' pcs</span>' : '<span class="note">–</span>') + '</td></tr>';
+    }).join('');
+    $('main').innerHTML = bar('<span class="note">' + P.act.length + ' mã đang chạy / có kế hoạch · hôm nay <b>' + nf(tot) + '</b> pcs · gõ mã để tìm mã khác</span>') + '<table><thead><tr><th>Mã hàng</th><th class="n">SX hôm nay</th><th>Kế hoạch tới</th></tr></thead><tbody>' + (rows || '<tr><td colspan="3" class="note">Không có.</td></tr>') + '</tbody></table>' + moreBtn(Math.min(S.show, L.length), L.length);
+    bind(draw); $('main').onclick = function (e) { var r = e.target.closest('tr[data-pd]'); if (r) openPd(r.dataset.pd); };
+  }
+  function openPd(code) {
+    var d = S.data, P = pdList(d), x = P.act.concat(P.rest).filter(function (y) { return y.c === code; })[0]; if (!x) return;
+    var c = nz(x.c), td = new Date(); td.setHours(0, 0, 0, 0);
+    var base = c.replace(/V\d+$/, ''), rel = function (t) { var z = nz(t); return c && (z.indexOf(c) >= 0 || (base.length >= 8 && z.indexOf(base) >= 0)); };
+    var EV = (d.events || []).filter(function (e) { return rel(e.item) || rel(e.text) || rel(e.ref); });
+    var up = EV.map(function (e) { var ed = pdDate(e.eta), ad = pdDate(e.at); return { e: e, dt: ed || ad, today: (ed && +ed === +td) || (ad && +ad === +td), fut: ed && ed >= td }; }).filter(function (o) { return o.today || o.fut; }).sort(function (a, b) { return a.dt - b.dt; });
+    var Df = ((d.hub && d.hub.defects) || []).filter(function (y) { return rel(y.partCode) || rel(y.item); }), In = ((d.hub && d.hub.incidents) || []).filter(function (y) { return rel(y.item) || rel(y.partCode) || rel(y.issue); });
+    var K = ((d.k30 && d.k30.list) || []).filter(function (y) { return nz(y.item) === c || nz(y.code) === c; })[0];
+    var mk = ((d.hub && d.hub.moldChecks) || []).filter(function (y) { return nz(y.item) === c || nz(y.itemKey) === c; });
+    var sec = function (t, b) { return '<h4>' + t + '</h4>' + (b || '<p class="note">Không có.</p>'); }, li = function (a) { return a.length ? '<div class="mv" style="flex-direction:column;align-items:stretch">' + a.join('') + '</div>' : ''; };
+    var ic = function (t) { return /họp/i.test(t) ? '👥' : /đào tạo/i.test(t) ? '🎓' : /giao/i.test(t) ? '🚚' : /khuôn/i.test(t) ? '🧪' : '🗓'; };
+    $('uBody').innerHTML = '<b>📦 ' + esc(x.c) + '</b>' + (x.n ? ' · ' + esc(x.n) : '') + '<br><span class="note">' + (x.m ? 'Khuôn: ' + esc(x.m) + ' · ' : '') + (x.l ? 'SX gần nhất: ' + esc(x.l) : 'Không chạy 14 ngày qua') + '</span>' +
+      sec('🏭 Hôm nay', x.t ? '<p><b style="font-size:18px">' + nf(x.t) + '</b> pcs · máy ' + esc(x.tm.join(', ')) + '</p>' : '') +
+      sec('📈 SX các ngày gần đây', li((x.dy || []).map(function (y) { return '<span>' + esc(y.d) + ': <b>' + nf(y.q) + '</b></span>'; }))) +
+      sec('📅 Kế hoạch sắp tới', li((x.p || []).map(function (y) { return '<span>' + esc(y.d) + ' · ' + esc(y.mc) + ' · <b>' + nf(y.q) + '</b></span>'; })) + (mk.length ? mk.map(function (y) { return '<p class="pend">🧪 Kiểm tra khuôn ' + esc(y.dateText) + ' · ' + esc(y.label) + (y.done ? ' (đã làm)' : ' – chưa làm') + '</p>'; }).join('') : '')) +
+      sec('👥 Hôm nay & sắp tới (họp, lịch liên quan)', li(up.map(function (o) { return '<span>' + ic(o.e.type) + ' ' + esc(o.dt ? ('0' + o.dt.getDate()).slice(-2) + '/' + ('0' + (o.dt.getMonth() + 1)).slice(-2) : '') + (o.today ? ' <b>(hôm nay)</b>' : '') + ' · ' + esc(o.e.type) + ': ' + esc(o.e.text) + '</span>'; }))) +
+      sec('⚠ Sự cố / Defect đang mở', li(In.map(function (y) { return '<span>🛠 ' + esc(y.id) + ' · ' + esc(y.label || y.mc) + ' · ' + esc(y.issue) + '</span>'; }).concat(Df.map(function (y) { return '<span>⚠ ' + esc(y.id) + ' · ' + esc(y.defect) + ' · ' + esc(y.status) + '</span>'; })))) +
+      (K ? sec('🔩 30K', '<p>' + nf(K.since) + ' / ' + nf((d.k30 && d.k30.limit) || 30000) + ' (' + nf(Math.round(K.pct || 0)) + '%)' + (K.over ? ' – <b>quá hạn</b>' : '') + '</p>') : '') +
+      sec('📜 Nhật ký sự kiện liên quan', li(EV.slice(0, 30).map(function (e) { return '<span>' + esc(e.at) + ' · ' + esc(e.type) + ': ' + esc(e.text) + (e.by ? ' (' + esc(e.by) + ')' : '') + '</span>'; }))) +
+      '<div style="text-align:right;margin-top:12px"><button id="uNo">Đóng</button></div>';
+    $('uNo').onclick = uClose; $('dlgU').showModal();
   }
   function drawRp(d) {
     var R = (d.rp && d.rp.list) || [], q = norm(S.q);
