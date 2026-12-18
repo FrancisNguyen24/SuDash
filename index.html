@@ -90,7 +90,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v657</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v658</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -419,10 +419,29 @@
     };
     $('dlgU').showModal();
   }
-  function drawPu(d) {
+  function drawPu(d) { drawPu0(d); $('main').onclick = function (e) { var r = e.target.closest('[data-rc]'); if (r) openRc(r.dataset.rc); }; }
+  function drawPu0(d) {
     var h = HUB(), X = h.expected || [], Lw = h.lowStock || [];
-    $('main').innerHTML = '<p>🛒 PR chờ duyệt: <b>' + (h.purWaiting || 0) + '</b></p><h3>Hàng đã đặt, chờ nhập (' + X.length + ')</h3><table><thead><tr><th>Món</th><th class="n">SL</th><th class="n">Đã nhận</th><th>PO / PR</th><th>Dự kiến</th><th>NCC</th></tr></thead><tbody>' + (X.map(function (x) { return '<tr><td><b>' + esc(x.name) + '</b></td><td class="n">' + nf(x.qty) + '</td><td class="n">' + nf(x.got) + '</td><td>' + esc(x.po) + '</td><td>' + esc(x.eta) + '</td><td>' + esc(x.vendor) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="note">Không có.</td></tr>') + '</tbody></table>' +
+    $('main').innerHTML = '<p>🛒 PR chờ duyệt: <b>' + (h.purWaiting || 0) + '</b></p><h3>Hàng đã đặt, chờ nhập (' + X.length + ')</h3><table><thead><tr><th>Món</th><th class="n">SL</th><th class="n">Đã nhận</th><th>PO / PR</th><th>Dự kiến</th><th>NCC</th><th></th></tr></thead><tbody>' + (X.map(function (x) { return '<tr data-rc="' + esc(x.id) + '" style="cursor:pointer"><td><b>' + esc(x.name) + '</b></td><td class="n">' + nf(x.qty) + '</td><td class="n">' + nf(x.got) + '</td><td>' + esc(x.po) + '</td><td>' + esc(x.eta) + '</td><td>' + esc(x.vendor) + '</td><td><button class="mini pri" data-rc="' + esc(x.id) + '">📥 Nhận hàng</button></td></tr>'; }).join('') || '<tr><td colspan="7" class="note">Không có.</td></tr>') + '</tbody></table>' +
       '<h3>Kho sắp hết (' + Lw.length + ')</h3><table><thead><tr><th>Linh kiện</th><th class="n">Tồn</th><th class="n">Tối thiểu</th></tr></thead><tbody>' + (Lw.map(function (x) { return '<tr class="low"><td><b>' + esc(x.name) + '</b></td><td class="n">' + nf(x.stock) + '</td><td class="n">' + nf(x.min) + '</td></tr>'; }).join('') || '<tr><td colspan="3" class="note">Không có.</td></tr>') + '</tbody></table>';
+  }
+  function openRc(id) {
+    var X = HUB().expected || [], x = X.filter(function (y) { return String(y.id) === String(id); })[0]; if (!x) return;
+    var rest = Math.max(0, (+x.qty || 0) - (+x.got || 0)), td = new Date(), iso = td.getFullYear() + '-' + ('0' + (td.getMonth() + 1)).slice(-2) + '-' + ('0' + td.getDate()).slice(-2);
+    $('uBody').innerHTML = '<b>📥 Nhận hàng</b><br><b>' + esc(x.name) + '</b><br><span class="note">' + esc(x.po || '') + (x.vendor ? ' · ' + esc(x.vendor) : '') + ' · đặt ' + nf(x.qty) + ', đã nhận ' + nf(x.got) + ', còn ' + nf(rest) + '</span>' +
+      '<div class="frm"><label>Số lượng nhận lần này<input id="r_q" type="number" min="1" max="' + rest + '" step="1" value="' + rest + '" inputmode="numeric"></label><label>Ngày nhận<input id="r_d" type="date" value="' + iso + '"></label><label class="w">Người nhận<select id="r_p">' + memOpts() + '</select></label></div>' +
+      '<div class="note">Hàng tự nhập kho (linh kiện chưa có trong kho sẽ được tạo mới) giống nút Nhận hàng trên Dashboard.</div>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button id="uNo">Đóng</button><button class="pri" id="uOk">✓ Nhận hàng</button></div>';
+    $('uNo').onclick = uClose;
+    $('uOk').onclick = function () {
+      var q = Math.round(+$('r_q').value || 0); if (!(q > 0) || q > rest) { toast('Số lượng nhận từ 1 đến ' + rest + '.', 'err'); return; }
+      var dd = $('r_d').value, pic = $('r_p').value;
+      qPush('purReceive', [{ date: dd, pic: pic, lines: [{ id: x.id, qty: q }] }], 'Nhận hàng: ' + x.name + ' × ' + q + (x.po ? ' (' + x.po + ')' : '')).then(function () {
+        x.got = (+x.got || 0) + q; if (x.got >= x.qty) HUB().expected = X.filter(function (y) { return y !== x; });
+        uClose(); draw();
+      });
+    };
+    $('dlgU').showModal();
   }
   function drawHs(d) {
     var H = d.hs; if (!H || H.error) { $('main').innerHTML = note2('Chưa có dữ liệu' + (H && H.error ? ': ' + esc(H.error) : '') + '.'); return; }
