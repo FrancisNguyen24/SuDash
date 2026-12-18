@@ -90,7 +90,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v658</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v660</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -374,10 +374,17 @@
     while (ids[pfx + s]) { n2++; s = String(n2); while (s.length < w) s = '0' + s; }
     return { id: pfx + s, last: last };
   }
+  function eqPhoto(pfx, id) {      // ô thêm ảnh + xem trước; trả về hàm lấy ảnh đã chọn
+    var cur = null, lb = $(pfx + 'Ph'), pv = $(pfx + 'Pv');
+    lb.onchange = function () { var f = this.files[0]; if (!f) return; photoPick(f).then(function (ph) { cur = ph; pv.src = ph.url; pv.style.display = 'block'; }).catch(function (er) { toast(er.message, 'err'); }); };
+    return function () { return cur; };
+  }
+  function eqPhotoBox(pfx, hint) { return '<div class="frm"><label class="w">📷 Thêm ảnh (file tự đặt tên theo mã thiết bị' + (hint ? ' ' + esc(hint) : '') + ')<input type="file" id="' + pfx + 'Ph" accept="image/*"><img id="' + pfx + 'Pv" class="pv" style="display:none"></label></div>'; }
   function openEqNew(mc) {
     var d = S.data, mcs = ((d.lists && d.lists.mcs) || []);
-    $('uBody').innerHTML = '<b>＋ Thiết bị mới</b><div class="frm"><label class="w">① Nhóm thiết bị *<select id="n_gr">' + opts([{ v: '', t: '– Chọn nhóm trước –' }].concat(EQ_G.map(function (g) { return { v: g[1], t: g[1] }; })).concat([{ v: 'Khác', t: 'Khác (tự đặt mã)' }]), '') + '</select></label><label class="w">② Mã thiết bị * (gợi ý mã mới nhất chưa có, sửa được)<input id="n_id" autocomplete="off" disabled placeholder="Chọn nhóm để có gợi ý"></label><div class="note w" id="n_hint" style="grid-column:1/-1"></div><label>Hãng<input id="n_mf" list="dlMf" autocomplete="off">' + dl('dlMf', uniq((d.equip.list || []).map(function (e) { return e.mf; }))) + '</label><label>Model<input id="n_md" list="dlMd" autocomplete="off">' + dl('dlMd', uniq((d.equip.list || []).map(function (e) { return e.md; }))) + '</label><label>Serial<input id="n_sn" autocomplete="off"></label><label>Tình trạng<select id="n_st">' + opts(['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'], 'Normal') + '</select></label><label class="w">📍 Máy ghép nối<select id="n_pr">' + opts([{ v: 'Other', t: 'Chưa ghép máy / để kho' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), mc || 'Other') + '</select></label></div>' +
+    $('uBody').innerHTML = '<b>＋ Thiết bị mới</b><div class="frm"><label class="w">① Nhóm thiết bị *<select id="n_gr">' + opts([{ v: '', t: '– Chọn nhóm trước –' }].concat(EQ_G.map(function (g) { return { v: g[1], t: g[1] }; })).concat([{ v: 'Khác', t: 'Khác (tự đặt mã)' }]), '') + '</select></label><label class="w">② Mã thiết bị * (gợi ý mã mới nhất chưa có, sửa được)<input id="n_id" autocomplete="off" disabled placeholder="Chọn nhóm để có gợi ý"></label><div class="note w" id="n_hint" style="grid-column:1/-1"></div><label>Hãng<input id="n_mf" list="dlMf" autocomplete="off">' + dl('dlMf', uniq((d.equip.list || []).map(function (e) { return e.mf; }))) + '</label><label>Model<input id="n_md" list="dlMd" autocomplete="off">' + dl('dlMd', uniq((d.equip.list || []).map(function (e) { return e.md; }))) + '</label><label>Serial<input id="n_sn" autocomplete="off"></label><label>Tình trạng<select id="n_st">' + opts(['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'], 'Normal') + '</select></label><label class="w">📍 Máy ghép nối<select id="n_pr">' + opts([{ v: 'Other', t: 'Chưa ghép máy / để kho' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), mc || 'Other') + '</select></label></div>' + eqPhotoBox('n', '') +
       '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button id="uNo">Đóng</button><button class="pri" id="uOk">💾 Lưu vào hàng đợi</button></div>';
+    var getPhN = eqPhoto('n', '');
     $('n_gr').onchange = function () {
       var g = this.value, i = $('n_id'), h = $('n_hint'); i.disabled = !g;
       if (!g) { i.value = ''; h.textContent = ''; return; }
@@ -388,7 +395,7 @@
       if (!v('n_gr')) { toast('Chọn nhóm thiết bị trước.', 'err'); return; }
       var id = v('n_id').replace(/\s+/g, '').toUpperCase(); if (!id) { toast('Nhập mã thiết bị.', 'err'); return; }
       if (d.equip.list.some(function (e) { return String(e.id).toUpperCase() === id; })) { toast('Mã ' + id + ' đã có.', 'err'); return; }
-      var o = { id: id, mf: v('n_mf'), md: v('n_md'), sn: v('n_sn'), status: v('n_st'), pair: v('n_pr') }, pr = o.pair === 'Other' ? 'Other' : 'MC' + String(o.pair).replace(/\D/g, '').replace(/^0+/, '');
+      var phN = getPhN(), o = Object.assign({ id: id, mf: v('n_mf'), md: v('n_md'), sn: v('n_sn'), status: v('n_st'), pair: v('n_pr') }, phN ? { imageBase64: phN.base64, imageType: phN.type } : {}), pr = o.pair === 'Other' ? 'Other' : 'MC' + String(o.pair).replace(/\D/g, '').replace(/^0+/, '');
       qPush('sdEquipAdd', [o], 'Thêm thiết bị ' + id + (o.md ? ' (' + o.md + ')' : '') + (pr === 'Other' ? '' : ' → ' + pr)).then(function () { d.equip.list.unshift({ id: id, mf: o.mf, md: o.md, sn: o.sn, pr: pr, st: o.status }); uClose(); draw(); });
     };
     $('dlgU').showModal();
@@ -406,16 +413,17 @@
       '<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q_ev" checked style="width:auto"> Ghi thành sự kiện (liên kết theo mã thiết bị)</label>' +
       '<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q_inc" style="width:auto"> Tạo phiếu sự cố gắn thiết bị này (vào lịch sử, báo bảo trì)</label>' +
       '<label>Máy (cho phiếu sự cố)<select id="q_mc">' + opts([{ v: '', t: '– Chọn máy –' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), guess ? guess.mc : '') + '</select></label><label class="w">Mô tả sự cố (để trống = tự lấy từ tình trạng + ghi chú)<input id="q_is"></label></div>' +
-      '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button id="uNo">Đóng</button><button class="pri" id="uOk">💾 Lưu vào hàng đợi</button></div>' +
+      eqPhotoBox('q', x.id) + '<div style="display:flex;gap:8px;justify-content:flex-end;margin:10px 0"><button id="uNo">Đóng</button><button class="pri" id="uOk">💾 Lưu vào hàng đợi</button></div>' +
       '<h4>Lịch sử phiếu sự cố (' + logs.length + ')</h4><table><thead><tr><th>Ngày</th><th>Máy</th><th>Sự cố</th><th>Trạng thái</th><th>Mã</th></tr></thead><tbody>' + (hist || '<tr><td colspan="5" class="note">Chưa có phiếu sự cố gắn thiết bị này.</td></tr>') + '</tbody></table>' +
       '<h4>Sự kiện liên quan (' + evs.length + ')</h4><table><thead><tr><th>Lúc</th><th>Loại</th><th>Nội dung</th><th>Người</th></tr></thead><tbody>' + (evh || '<tr><td colspan="4" class="note">Chưa có.</td></tr>') + '</tbody></table>';
     cardify($('uBody'));
+    var getPh = eqPhoto('q', x.id);
     $('uNo').onclick = uClose;
     $('uOk').onclick = function () {
-      var st = $('q_st').value, note = $('q_note').value.trim(), mc = $('q_inc').checked ? $('q_mc').value : '';
+      var ph = getPh(), st = $('q_st').value, note = $('q_note').value.trim(), mc = $('q_inc').checked ? $('q_mc').value : '';
       if ($('q_inc').checked && !mc) { toast('Chọn máy để tạo phiếu sự cố.', 'err'); return; }
-      var pr = $('q_pr').value; if (st === x.st && !note && !mc && !pr) { toast('Chưa có thay đổi nào.', 'err'); return; }
-      qPush('sdEquipUpdate', [{ id: x.id, status: st, note: note, event: $('q_ev').checked, pair: pr, incMc: mc, incIssue: $('q_is').value.trim() }], 'Thiết bị ' + x.id + ' → ' + st + (note ? ' (' + note + ')' : '') + (pr ? ' · vị trí ' + (pr === 'Other' ? 'không ghép' : 'MC' + String(pr).replace(/\D/g, '').replace(/^0+/, '')) : '') + (mc ? ' + phiếu sự cố' : '')).then(function () { x.st = st; if (pr) x.pr = pr === 'Other' ? 'Other' : 'MC' + String(pr).replace(/\D/g, '').replace(/^0+/, ''); uClose(); draw(); });
+      var pr = $('q_pr').value; if (st === x.st && !note && !mc && !pr && !ph) { toast('Chưa có thay đổi nào.', 'err'); return; }
+      qPush('sdEquipUpdate', [Object.assign({ id: x.id, status: st, note: note, event: $('q_ev').checked, pair: pr, incMc: mc, incIssue: $('q_is').value.trim() }, ph ? { imageBase64: ph.base64, imageType: ph.type } : {})], 'Thiết bị ' + x.id + ' → ' + st + (ph ? ' 📷' : '') + (note ? ' (' + note + ')' : '') + (pr ? ' · vị trí ' + (pr === 'Other' ? 'không ghép' : 'MC' + String(pr).replace(/\D/g, '').replace(/^0+/, '')) : '') + (mc ? ' + phiếu sự cố' : '')).then(function () { x.st = st; if (pr) x.pr = pr === 'Other' ? 'Other' : 'MC' + String(pr).replace(/\D/g, '').replace(/^0+/, ''); uClose(); draw(); });
     };
     $('dlgU').showModal();
   }
