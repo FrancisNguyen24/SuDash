@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v664</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v665</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -413,8 +413,11 @@
     var stOpts = {}; ['Normal', 'Hỏng', 'Đang sửa', 'Ngừng sử dụng'].forEach(function (k) { stOpts[k] = 1; });
     var mcs = ((d.lists && d.lists.mcs) || []), guess = mcs.filter(function (m) { return pairHas(x.pr, m.mc); })[0];
     var hist = logs.map(function (l) { return '<tr><td>' + esc(l.d) + '</td><td>' + esc(l.mc) + '</td><td><b>' + esc(l.is) + '</b>' + (l.ca ? '<br>Nguyên nhân: ' + esc(l.ca) : '') + (l.ac ? '<br>Đã làm: ' + esc(l.ac) : '') + '</td><td>' + esc(l.st) + '</td><td class="note">' + esc(l.id) + '</td></tr>'; }).join('');
-    var evh = evs.map(function (e) { return '<tr><td>' + esc(e.at) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.text) + '</td><td>' + esc(e.by) + '</td></tr>'; }).join('');
-    $('uBody').innerHTML = '<b>🧰 ' + esc(x.id) + '</b> · ' + esc(x.mf) + ' ' + esc(x.md) + '<br><span class="note">Serial: ' + esc(x.sn || '–') + ' · Máy đi kèm: ' + esc(x.pr || '–') + ' · Tình trạng: <b>' + esc(x.st) + '</b></span>' +
+    var fImg = function (u) { var m = String(u || '').match(/[-\w]{25,}/); return /^https?:/.test(u || '') && m ? 'https://drive.google.com/thumbnail?sz=w600&id=' + m[0] : ''; };
+    var phs = evs.filter(function (e) { return fImg(e.file); });
+    var phHtml = phs.length ? '<div style="display:flex;gap:8px;overflow-x:auto;margin:8px 0">' + phs.slice(0, 8).map(function (e) { return '<a href="' + esc(e.file) + '" target="_blank" rel="noopener" style="flex:0 0 auto"><img src="' + esc(fImg(e.file)) + '" loading="lazy" alt="Ảnh ' + esc(x.id) + '" style="height:150px;max-width:78vw;object-fit:cover;border-radius:10px;border:1px solid var(--line)"><div class="note">' + esc(e.at) + '</div></a>'; }).join('') + '</div>' : '<div class="note" style="margin:6px 0">Chưa có ảnh – chụp ở ô “📷 Thêm ảnh” bên dưới.</div>';
+    var evh = evs.map(function (e) { return '<tr><td>' + esc(e.at) + '</td><td>' + esc(e.type) + '</td><td>' + esc(e.text) + (fImg(e.file) ? '<br><a href="' + esc(e.file) + '" target="_blank" rel="noopener">🖼 Xem ảnh</a>' : /^https?:/.test(e.file || '') ? '<br><a href="' + esc(e.file) + '" target="_blank" rel="noopener">📎 Mở file</a>' : '') + '</td><td>' + esc(e.by) + '</td></tr>'; }).join('');
+    $('uBody').innerHTML = '<b>🧰 ' + esc(x.id) + '</b> · ' + esc(x.mf) + ' ' + esc(x.md) + '<br><span class="note">Serial: ' + esc(x.sn || '–') + ' · Máy đi kèm: ' + esc(x.pr || '–') + ' · Tình trạng: <b>' + esc(x.st) + '</b></span>' + phHtml +
       '<h4>Cập nhật tình trạng / vị trí</h4><div class="frm"><label class="w">📍 Máy ghép nối (vị trí) – ghi vào nhật ký thiết bị và máy<select id="q_pr">' + opts([{ v: '', t: '– Giữ nguyên (' + (x.pr || 'chưa có') + ') –' }, { v: 'Other', t: 'Không ghép máy / để kho' }].concat(mcs.map(function (m) { return { v: m.mc, t: m.label || m.mc }; })), '') + '</select></label><label>Tình trạng mới<select id="q_st">' + opts(Object.keys(stOpts), ({ 'OK': 'Normal', 'Bình thường': 'Normal', 'NG': 'Hỏng' })[x.st] || x.st) + '</select></label><label>Ghi chú<input id="q_note" placeholder="vd Hỏng cảm biến, chờ thay…"></label>' +
       '<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q_ev" checked style="width:auto"> Ghi thành sự kiện (liên kết theo mã thiết bị)</label>' +
       '<label class="w" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="q_inc" style="width:auto"> Tạo phiếu sự cố gắn thiết bị này (vào lịch sử, báo bảo trì)</label>' +
