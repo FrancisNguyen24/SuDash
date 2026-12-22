@@ -12,6 +12,11 @@
 <meta name="theme-color" content="#1e3a8a">
 <title>SuDash ⚡</title>
 <style>
+  .qk h3 { margin:12px 2px 6px; font-size:13px; color:#475569; text-transform:uppercase; letter-spacing:.04em } .qm { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; box-shadow:0 1px 2px #0001 }
+  .qh { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap } .qh b { font-size:22px; color:var(--b) } .qh i { font-style:normal; font-size:20px; font-weight:700 } .qh .note { flex-basis:100% } .qc { display:inline-block; background:#e0e7ff; color:#1e3a8a; border-radius:999px; padding:1px 8px; font-size:12px; font-weight:600; margin-right:4px }
+  .qr { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:7px 0; border-top:1px dashed var(--line) } .qr span { color:#475569; font-size:13px } .qr strong { font-size:20px; text-align:right } .qr strong small { font-size:12px; font-weight:500; color:#64748b; display:block }
+  .qbar { height:8px; background:#e2e8f0; border-radius:6px; overflow:hidden; margin-top:4px } .qbar div { height:100%; background:var(--grn) } .qbar.soon div { background:var(--amb) } .qbar.over div { background:var(--red) }
+  .qk3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px } .qk3 div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 6px; text-align:center } .qk3 b { display:block; font-size:34px; line-height:1.1 } .qk3 span { font-size:12px; color:#475569 }
   :root { --b:#1e3a8a; --bg:#f1f5f9; --line:#e2e8f0; --red:#dc2626; --grn:#15803d; --amb:#d97706; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.35 "Segoe UI",Arial,sans-serif; background:var(--bg); color:#0f172a; }
@@ -90,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v660</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v664</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -166,7 +171,7 @@
       if (!force && S.data && S.data.gen === v.gen) { setSt('Mới nhất ✓ (' + (Date.now() - t0) + 'ms)', 'ok'); return; }
       setSt('Đang tải phần nhẹ…', 'wait');
       return post({ act: 'core' }).then(function (a) {
-        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items'];
+        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items', 'dos', 'qk'];
         nd.inv = { parts: a.inv.parts, log: (old.inv && old.inv.log) || [], depts: (old.inv && old.inv.depts) || [] };
         KS.forEach(function (k) { if (old[k] !== undefined) nd[k] = old[k]; });
         nd.gen = ''; nd.got = new Date().toLocaleString('vi-VN'); S.data = nd; S.show = 200; dbPut('bundle', nd);
@@ -196,7 +201,7 @@
     showAt();
     var d = S.data, m = $('main');
     if (!d && S.tab !== 'q') { m.innerHTML = '<p>Chưa có dữ liệu. Bấm <b>⚙ Cài đặt</b> dán link + khoá rồi <b>Lưu & cập nhật</b>.</p>'; return; }
-    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
+    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
   }
   function bar(extra) {
     return '<div class="bar"><input type="search" id="q" placeholder="Tìm…" value="' + esc(S.q) + '">' + (extra || '') + '</div>';
@@ -242,7 +247,7 @@
   function goTab(t) { S.tab = t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x.dataset.t === t ? 'on' : ''; }); syncNav(); draw(); try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ } }
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
   function openMore() {
-    var T = [['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
+    var T = [['qk', '⚡ Quick report'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
     $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid" style="margin-top:10px">' + T.map(function (x) { return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
     $('mNo').onclick = function () { $('dlgM').close(); };
     $('mBody').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { $('dlgM').close(); goTab(b.dataset.g); } };
@@ -334,7 +339,8 @@
       E.list.forEach(function (x) { M.forEach(function (m) { if (pairHas(x.pr, m.mc)) by[m.mc].push(x); }); });
       var rowsM = M.filter(function (m) { return !q || norm((m.label || m.mc) + ' ' + by[m.mc].map(function (x) { return x.id + ' ' + x.md; }).join(' ')).indexOf(q) >= 0; }).map(function (m) {
         var L2 = by[m.mc];
-        return '<tr><td><b>' + esc(m.label || m.mc) + '</b></td><td>' + (L2.length ? '<div class="mv">' + L2.map(function (x) { return '<span style="cursor:pointer" data-eq="' + esc(x.id) + '">' + esc(x.id) + (x.md ? ' · ' + esc(x.md) : '') + (stBad(x.st) ? ' ⚠' : '') + '</span>'; }).join('') + '</div>' : '<span class="note">Chưa có thiết bị ghép</span>') + '</td><td class="n">' + L2.length + '</td><td><button class="mini" data-new="' + esc(m.mc) + '">＋ Thêm</button></td></tr>';
+        var ds = ((d.dos && d.dos.mcs) || {})[String(m.mc).replace(/\D/g, '').replace(/^0+/, '')];
+        return '<tr><td><b>' + esc(m.label || m.mc) + '</b>' + (ds ? '<br><span class="note">🔧 ' + ds.n + ' lần hư/sửa · năm nay ' + ds.ny + (ds.open ? ' · <b style="color:#b45309">' + ds.open + ' đang mở</b>' : '') + (ds.top ? '<br>Hay gặp: ' + esc(ds.top) : '') + '</span>' : '') + '</td><td>' + (L2.length ? '<div class="mv">' + L2.map(function (x) { return '<span style="cursor:pointer" data-eq="' + esc(x.id) + '">' + esc(x.id) + (x.md ? ' · ' + esc(x.md) : '') + (stBad(x.st) ? ' ⚠' : '') + '</span>'; }).join('') + '</div>' : '<span class="note">Chưa có thiết bị ghép</span>') + '</td><td class="n">' + L2.length + '</td><td><button class="mini" data-new="' + esc(m.mc) + '">＋ Thêm</button></td></tr>';
       }).join('');
       $('main').innerHTML = bar('<span class="note">' + M.length + ' máy ép · ' + nUnp + ' thiết bị chưa ghép máy</span>') + seg + '<table><thead><tr><th>Máy ép</th><th>Thiết bị đang ghép</th><th class="n">SL</th><th></th></tr></thead><tbody>' + (rowsM || '<tr><td colspan="4" class="note">Không có.</td></tr>') + '</tbody></table>';
     } else {
@@ -509,6 +515,60 @@
       sec('📜 Nhật ký sự kiện liên quan', li(EV.slice(0, 30).map(function (e) { return '<span>' + esc(e.at) + ' · ' + esc(e.type) + ': ' + esc(e.text) + (e.by ? ' (' + esc(e.by) + ')' : '') + '</span>'; }))) +
       '<div style="text-align:right;margin-top:12px"><button id="uNo">Đóng</button></div>';
     $('uNo').onclick = uClose; $('dlgU').showModal();
+  }
+  // 📷 Nạp nhanh ảnh màn hình thông số máy (định kỳ): chọn máy + mã, chọn nhiều ảnh, vào hàng đợi -> Drive "Anh thong so may" (TS_<mã>_MC<máy>_<giờ chụp>_n.jpg); đọc dần ở Dashboard › Kho ảnh thông số
+  var TS = { files: [] };
+  function tsLog() { try { return JSON.parse(localStorage.getItem('sdTsLog') || '[]'); } catch (e) { return []; } }
+  function drawTs(d) {
+    var M = (d.lists && d.lists.mcs) || [], I = d.items || [], L = tsLog();
+    var run = function (m) { var lb = String(m.label || m.mc); return I.filter(function (x) { return (x.tm || []).indexOf(lb) >= 0; }).map(function (x) { return x.c; }); };
+    var mcSel = TS.mc || (M[0] && M[0].mc) || '', rc = (M.filter(function (m) { return String(m.mc) === String(mcSel); })[0]);
+    var guess = TS.code || (rc ? run(rc)[0] : '') || '';
+    $('main').innerHTML = '<div class="card"><b>📷 Nạp nhanh ảnh thông số máy</b><div class="note">Chụp màn hình máy ép (mỗi trang 1 ảnh) → chọn máy + mã → nạp. Ảnh vào hàng đợi (có mạng tự gửi), lưu Drive, <b>đọc dần</b> ở Dashboard › Kho ảnh thông số.</div>' +
+      '<div class="frm"><label class="w">Máy *<select id="ts_mc">' + opts(M.map(function (m) { return { v: String(m.mc), t: m.label || m.mc }; }), String(mcSel)) + '</select></label>' +
+      '<label class="w">Mã hàng * <span class="note" id="ts_hint"></span><input id="ts_code" list="dlTsC" value="' + esc(guess) + '" autocomplete="off"><datalist id="dlTsC">' + I.map(function (x) { return '<option value="' + esc(x.c) + '">' + esc(x.n) + '</option>'; }).join('') + '</datalist></label>' +
+      '<label class="w">Lý do chụp<select id="ts_rs">' + opts(['Định kỳ', 'Sau khi chỉnh thông số', 'Đổi khuôn / đổi mã', 'Sự cố / defect'], TS.rs || 'Định kỳ') + '</select></label>' +
+      '<label class="w">📷 Ảnh (chọn nhiều)<input type="file" id="ts_f" accept="image/*" multiple></label></div>' +
+      '<div id="ts_pv" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end"><button id="ts_clr">Xoá chọn</button><button class="pri" id="ts_ok">📤 Nạp ảnh</button></div></div>' +
+      '<div class="card" style="margin-top:10px"><b>Đã nạp gần đây</b>' + (L.length ? '<table><thead><tr><th>Lúc</th><th>Máy</th><th>Mã</th><th>Ảnh</th><th>Lý do</th></tr></thead><tbody>' + L.map(function (x) { return '<tr><td>' + esc(x.at) + '</td><td>' + esc(x.mc) + '</td><td>' + esc(x.code) + '</td><td>' + x.n + '</td><td>' + esc(x.rs) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Chưa có.</div>') + '</div>';
+    var pv = function () { $('ts_pv').innerHTML = TS.files.map(function (f) { return '<img src="' + f.url + '" style="width:72px;height:72px;object-fit:cover;border-radius:8px">'; }).join('') + (TS.files.length ? '<span class="note" style="align-self:center">' + TS.files.length + ' ảnh</span>' : ''); }; pv();
+    $('ts_mc').onchange = function () { TS.mc = this.value; TS.code = ''; drawTs(d); };
+    $('ts_code').oninput = function () { TS.code = this.value; };
+    $('ts_rs').onchange = function () { TS.rs = this.value; };
+    var h = rc ? run(rc) : []; $('ts_hint').textContent = h.length ? '(đang chạy: ' + h.join(', ') + ')' : '';
+    $('ts_f').onchange = function () {
+      var fs = Array.prototype.slice.call(this.files || []); this.value = '';
+      Promise.all(fs.map(function (f) { return photoPick(f).then(function (ph) { ph.ms = f.lastModified || Date.now(); return ph; }); })).then(function (a) { TS.files = TS.files.concat(a).slice(0, 30); pv(); }).catch(function (er) { toast(er.message, 'err'); });
+    };
+    $('ts_clr').onclick = function () { TS.files = []; pv(); };
+    $('ts_ok').onclick = function () {
+      var mc = String($('ts_mc').value).replace(/\D/g, '').replace(/^0+/, ''), code = $('ts_code').value.trim(), rs = $('ts_rs').value;
+      if (!mc) { toast('Chọn máy.', 'err'); return; } if (!code) { toast('Nhập mã hàng.', 'err'); return; } if (!TS.files.length) { toast('Chọn ít nhất 1 ảnh.', 'err'); return; }
+      var fs = TS.files.slice(), lb = (rc && rc.label) || 'MC' + mc, i = 0;
+      (function nx() {
+        if (i >= fs.length) { var lg = tsLog(); lg.unshift({ at: new Date().toLocaleString('vi-VN'), mc: lb, code: code, n: fs.length, rs: rs }); try { localStorage.setItem('sdTsLog', JSON.stringify(lg.slice(0, 30))); } catch (e) { /* bỏ qua */ } TS.files = []; draw(); return; }
+        var f = fs[i]; qPush('ocrUpload', [code, mc, { base64: f.base64, type: f.type }, i + 1, f.ms, rs], 'Ảnh TS ' + lb + ' · ' + code + ' (' + (i + 1) + '/' + fs.length + ')').then(function () { i++; nx(); });
+      })();
+    };
+  }
+  // ⚡ Quick report: khuôn đang chạy hôm nay (sản lượng tháng, FOH, shot × cav) + số máy có KH / đang chạy / đang điều chỉnh
+  function drawQk(d) {
+    var Q = d.qk || {}, L = Q.list || [], M = HUB().machines || [], n = function (v) { return Number(v || 0).toLocaleString('vi-VN'); };
+    var plan = M.filter(function (m) { return m.planned; }).length, run = M.filter(function (m) { return m.state === 'run'; }).length, adj = M.filter(function (m) { return m.state === 'adjust'; }).length, down = M.filter(function (m) { return m.state === 'down'; }).length;
+    var ago = function (dk) { if (!dk) return ''; var t = new Date(+dk.slice(0, 4), +dk.slice(4, 6) - 1, +dk.slice(6, 8)), k = Math.round((Date.now() - t.getTime()) / 864e5); return k + ' ngày trước'; };
+    var card = function (x) {
+      var f = x.foh || {}, pcs = x.cav ? f.since * x.cav : 0, cls = f.due === 'over' ? 'over' : f.due === 'soon' ? 'soon' : '';
+      return '<div class="qm"><div class="qh"><b>' + esc(x.mold) + '</b><i>' + esc((x.items || []).join(' / ')) + '</i><span class="note">' + esc(x.name || '') + '</span>' +
+        '<span>' + (x.mcs || []).map(function (m) { return '<span class="qc">' + esc(m) + '</span>'; }).join('') + (x.cav ? '<span class="qc" style="background:#dcfce7;color:#166534">' + x.cav + ' cav</span>' : '') + '</span></div>' +
+        '<div class="qr"><span>Sản lượng ' + esc(Q.from || '') + ' → nay</span><strong>' + n(x.mq) + '<small>hôm nay ' + n(x.tq) + '</small></strong></div>' +
+        '<div class="qr"><span>Bảo trì gần nhất (FOH)</span><strong>' + (f.dateText ? esc(f.dateText) + '<small>' + esc(ago(f.dk)) + '</small>' : '<small>chưa có FOH</small>') + '</strong></div>' +
+        '<div class="qr"><span>Shot từ FOH' + (x.cav ? ' (× ' + x.cav + ' cav)' : '') + '</span><strong>' + n(f.since) + ' shot' + (x.cav ? '<small>= ' + n(pcs) + ' sản phẩm</small>' : '') + '</strong></div>' +
+        (f.pct !== null && f.pct !== undefined ? '<div class="qbar ' + cls + '"><div style="width:' + Math.min(100, f.pct) + '%"></div></div><div class="note" style="text-align:right">' + f.pct + '% chu kỳ FOH</div>' : '') + '</div>';
+    };
+    $('main').innerHTML = '<div class="qk"><h3>🧩 Khuôn đang chạy hôm nay</h3>' + (L.length ? L.map(card).join('') : '<div class="note">Chưa có khuôn chạy / có kế hoạch hôm nay.</div>') +
+      '<h3>🏭 Máy ép hôm nay</h3><div class="qk3"><div><b>' + plan + '</b><span>Có kế hoạch</span></div><div><b style="color:var(--grn)">' + run + '</b><span>Đang chạy</span></div><div><b style="color:var(--amb)">' + adj + '</b><span>Đang điều chỉnh</span></div></div>' +
+      (down ? '<div class="note" style="margin-top:6px">⚠ ' + down + ' máy đang hỏng / dừng sự cố</div>' : '') + '<div class="note" style="margin-top:8px">Cập nhật ' + esc(Q.at || '') + '</div></div>';
   }
   function drawRp(d) {
     var R = (d.rp && d.rp.list) || [], q = norm(S.q);
