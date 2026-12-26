@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v665</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v670</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -171,7 +171,7 @@
       if (!force && S.data && S.data.gen === v.gen) { setSt('Mới nhất ✓ (' + (Date.now() - t0) + 'ms)', 'ok'); return; }
       setSt('Đang tải phần nhẹ…', 'wait');
       return post({ act: 'core' }).then(function (a) {
-        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items', 'dos', 'qk'];
+        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items', 'dos', 'qk', 'mm'];
         nd.inv = { parts: a.inv.parts, log: (old.inv && old.inv.log) || [], depts: (old.inv && old.inv.depts) || [] };
         KS.forEach(function (k) { if (old[k] !== undefined) nd[k] = old[k]; });
         nd.gen = ''; nd.got = new Date().toLocaleString('vi-VN'); S.data = nd; S.show = 200; dbPut('bundle', nd);
@@ -201,7 +201,7 @@
     showAt();
     var d = S.data, m = $('main');
     if (!d && S.tab !== 'q') { m.innerHTML = '<p>Chưa có dữ liệu. Bấm <b>⚙ Cài đặt</b> dán link + khoá rồi <b>Lưu & cập nhật</b>.</p>'; return; }
-    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
+    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'mm') drawMm(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'tp') drawTp(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
   }
   function bar(extra) {
     return '<div class="bar"><input type="search" id="q" placeholder="Tìm…" value="' + esc(S.q) + '">' + (extra || '') + '</div>';
@@ -247,7 +247,7 @@
   function goTab(t) { S.tab = t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x.dataset.t === t ? 'on' : ''; }); syncNav(); draw(); try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ } }
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
   function openMore() {
-    var T = [['qk', '⚡ Quick report'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
+    var T = [['tp', '🔢 Nhập thông số'], ['qk', '⚡ Quick report'], ['mm', '📋 Master máy & thiết bị'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
     $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid" style="margin-top:10px">' + T.map(function (x) { return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
     $('mNo').onclick = function () { $('dlgM').close(); };
     $('mBody').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { $('dlgM').close(); goTab(b.dataset.g); } };
@@ -555,6 +555,78 @@
       })();
     };
   }
+
+  // 🔢 Nhập thông số: chụp ảnh màn hình -> vùng (zone) đã đăng ký theo máy+trang -> phóng to từng vùng, nhập số bằng bàn phím số trên màn hình (không bật bàn phím máy)
+  var TP = { mode: 'enter', vals: {}, idx: 0, img: null, im: null, pend: null };
+  function tpZones() { try { return JSON.parse(localStorage.getItem('sdZones') || '{}'); } catch (e) { return {}; } }
+  function tpSaveZ(z) { try { localStorage.setItem('sdZones', JSON.stringify(z)); } catch (e) { toast('Không lưu được vùng.', 'err'); } }
+  function drawTp(d) {
+    var M = (d.lists && d.lists.mcs) || [], I = d.items || [], mcSel = TP.mc || (M[0] && M[0].mc) || '', rc = M.filter(function (m) { return String(m.mc) === String(mcSel); })[0];
+    var page = TP.page || 'Trang 1', key = String(mcSel) + '|' + page, Z = tpZones(), zs = Z[key] || [];
+    var run = rc ? I.filter(function (x) { return (x.tm || []).indexOf(String(rc.label || rc.mc)) >= 0; }).map(function (x) { return x.c; }) : [];
+    var pages = Object.keys(Z).filter(function (k) { return k.split('|')[0] === String(mcSel); }).map(function (k) { return k.split('|')[1]; });
+    if (pages.indexOf(page) < 0) pages.push(page);
+    if (TP.idx >= zs.length) TP.idx = 0;
+    var cur = zs[TP.idx], val = cur ? (TP.vals[cur.n] || '') : '';
+    var kb = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', '⌫'].map(function (k) { return '<button class="tpk" data-k="' + k + '">' + k + '</button>'; }).join('');
+    $('main').innerHTML = '<style>.tpk{font-size:26px;padding:14px 0;border-radius:12px}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.tpc{display:inline-block;padding:6px 10px;margin:2px;border-radius:14px;background:#e2e8f0;font-size:13px}.tpc.on{background:#1e40af;color:#fff}.tpc.ok{background:#bbf7d0;color:#166534}.tpc.ok.on{background:#166534;color:#fff}#tp_cv{width:100%;touch-action:none;border-radius:8px;background:#111;display:block}</style>' +
+      '<div class="card"><b>🔢 Nhập thông số máy ép</b><div class="frm">' +
+      '<label class="w">Máy<select id="tp_mc">' + opts(M.map(function (m) { return { v: String(m.mc), t: m.label || m.mc }; }), String(mcSel)) + '</select></label>' +
+      '<label class="w">Trang màn hình<input id="tp_pg" list="dlTpP" value="' + esc(page) + '" autocomplete="off"><datalist id="dlTpP">' + pages.map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></label>' +
+      '<label class="w">Mã hàng<input id="tp_code" list="dlTpC" value="' + esc(TP.code || run[0] || '') + '" autocomplete="off"><datalist id="dlTpC">' + I.map(function (x) { return '<option value="' + esc(x.c) + '">'; }).join('') + '</datalist></label>' +
+      '<label class="w">📷 Ảnh màn hình<input type="file" id="tp_f" accept="image/*"></label></div>' +
+      '<div style="display:flex;gap:6px;margin:6px 0"><button id="tp_m1" class="' + (TP.mode === 'enter' ? 'pri' : '') + '">🔢 Nhập số</button><button id="tp_m2" class="' + (TP.mode === 'zone' ? 'pri' : '') + '">✏️ Đăng ký vùng (' + zs.length + ')</button></div></div>' +
+      (TP.img ? '<div class="card" style="margin-top:8px">' + (TP.mode === 'zone' ? '<div class="note">Kéo ngón tay trên ảnh để khoanh 1 ô thông số, rồi đặt tên và bấm Lưu vùng.</div>' : (cur ? '<div style="font-weight:700;margin-bottom:4px">' + esc(cur.n) + ' <span class="note">(' + (TP.idx + 1) + '/' + zs.length + ')</span></div>' : '<div class="note">Trang này chưa có vùng – bấm “Đăng ký vùng”.</div>')) +
+        '<canvas id="tp_cv"></canvas>' : '<div class="card note" style="margin-top:8px">Chọn ảnh màn hình để bắt đầu.</div>') +
+      (TP.img && TP.mode === 'zone' ? '<div class="card" style="margin-top:8px"><div class="frm"><label class="w">Tên vùng<input id="tp_zn" placeholder="vd: Nhiệt vòi phun 1"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="pri" id="tp_zs">💾 Lưu vùng</button></div>' +
+        '<div style="margin-top:6px">' + zs.map(function (z, i) { return '<span class="tpc">' + esc(z.n) + ' <a data-del="' + i + '" style="color:#b91c1c">✕</a></span>'; }).join('') + '</div></div>' : '') +
+      (TP.img && TP.mode === 'enter' && cur ? '<div class="card" style="margin-top:8px"><div style="font-size:34px;font-weight:700;text-align:center;min-height:44px" id="tp_val">' + esc(val || '—') + '</div><div class="tpg">' + kb + '</div>' +
+        '<div style="display:flex;gap:8px"><button id="tp_pv" style="flex:1;padding:12px">‹ Trước</button><button id="tp_cl" style="flex:1;padding:12px">C</button><button id="tp_nx" class="pri" style="flex:2;padding:12px">Tiếp ›</button></div>' +
+        '<div style="margin-top:8px">' + zs.map(function (z, i) { return '<a class="tpc' + (TP.vals[z.n] ? ' ok' : '') + (i === TP.idx ? ' on' : '') + '" data-go="' + i + '">' + esc(z.n) + (TP.vals[z.n] ? ' = ' + esc(TP.vals[z.n]) : '') + '</a>'; }).join('') + '</div>' +
+        '<div style="text-align:right;margin-top:10px"><button class="pri" id="tp_ok">📤 Lưu & nạp (ảnh + thông số)</button></div></div>' : '');
+    $('tp_mc').onchange = function () { TP.mc = this.value; TP.code = ''; TP.vals = {}; TP.idx = 0; drawTp(d); };
+    $('tp_pg').onchange = function () { TP.page = this.value.trim() || 'Trang 1'; TP.vals = {}; TP.idx = 0; drawTp(d); };
+    $('tp_code').oninput = function () { TP.code = this.value; };
+    $('tp_m1').onclick = function () { TP.mode = 'enter'; drawTp(d); }; $('tp_m2').onclick = function () { TP.mode = 'zone'; TP.pend = null; drawTp(d); };
+    $('tp_f').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return; photoPick(f).then(function (ph) { ph.ms = f.lastModified || Date.now(); TP.img = ph; TP.im = null; TP.vals = {}; TP.idx = 0; drawTp(d); }).catch(function (er) { toast(er.message, 'err'); }); };
+    if (!TP.img) return;
+    var cv = $('tp_cv'), paint = function () {
+      var im = TP.im; if (!im) return; var g = cv.getContext('2d');
+      if (TP.mode === 'enter' && cur) {   // phóng to vùng hiện tại
+        var sx = cur.x * im.width, sy = cur.y * im.height, sw = cur.w * im.width, sh = cur.h * im.height, W = cv.parentNode.clientWidth || 340, k = W / sw;
+        cv.width = W; cv.height = Math.max(60, Math.min(Math.round(sh * k), 220)); g.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      } else {
+        var W2 = cv.parentNode.clientWidth || 340; cv.width = W2; cv.height = Math.round(W2 * im.height / im.width); g.drawImage(im, 0, 0, cv.width, cv.height);
+        g.lineWidth = 2; zs.forEach(function (z, i) { g.strokeStyle = i === TP.idx && TP.mode === 'enter' ? '#f59e0b' : '#22c55e'; g.strokeRect(z.x * cv.width, z.y * cv.height, z.w * cv.width, z.h * cv.height); g.fillStyle = '#22c55e'; g.font = '12px sans-serif'; g.fillText(z.n, z.x * cv.width + 2, z.y * cv.height - 3); });
+        if (TP.pend) { g.strokeStyle = '#ef4444'; g.strokeRect(TP.pend.x * cv.width, TP.pend.y * cv.height, TP.pend.w * cv.width, TP.pend.h * cv.height); }
+      }
+    };
+    var go = function () { if (TP.im) paint(); else { var im = new Image(); im.onload = function () { TP.im = im; paint(); }; im.src = TP.img.url; } }; go();
+    if (TP.mode === 'zone') {
+      var st = null, pt = function (e) { var r = cv.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; };
+      cv.onpointerdown = function (e) { st = pt(e); cv.setPointerCapture(e.pointerId); };
+      cv.onpointermove = function (e) { if (!st) return; var p = pt(e); TP.pend = { x: Math.min(st.x, p.x), y: Math.min(st.y, p.y), w: Math.abs(p.x - st.x), h: Math.abs(p.y - st.y) }; paint(); };
+      cv.onpointerup = function () { st = null; };
+      $('tp_zs').onclick = function () { var n = $('tp_zn').value.trim(); if (!TP.pend || TP.pend.w < 0.01 || TP.pend.h < 0.01) { toast('Khoanh 1 ô trên ảnh trước.', 'err'); return; } if (!n) { toast('Nhập tên vùng.', 'err'); return; }
+        if (zs.some(function (z) { return z.n === n; })) { toast('Tên vùng đã có.', 'err'); return; }
+        var Z2 = tpZones(); Z2[key] = (Z2[key] || []).concat([{ n: n, x: TP.pend.x, y: TP.pend.y, w: TP.pend.w, h: TP.pend.h }]); tpSaveZ(Z2); TP.pend = null; drawTp(d); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (a) { a.onclick = function () { var Z2 = tpZones(); (Z2[key] || []).splice(+a.getAttribute('data-del'), 1); tpSaveZ(Z2); drawTp(d); }; });
+    } else if (cur) {
+      var upd = function () { $('tp_val').textContent = TP.vals[cur.n] || '—'; };
+      Array.prototype.forEach.call(document.querySelectorAll('.tpk'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = TP.vals[cur.n] || '';
+        if (k === '⌫') v = v.slice(0, -1); else if (k === '.') { if (v.indexOf('.') < 0) v = (v || '0') + '.'; } else if (v.length < 8) v += k; if (v) TP.vals[cur.n] = v; else delete TP.vals[cur.n]; upd(); }; });
+      $('tp_cl').onclick = function () { delete TP.vals[cur.n]; upd(); };
+      $('tp_nx').onclick = function () { TP.idx = Math.min(zs.length - 1, TP.idx + 1); drawTp(d); }; $('tp_pv').onclick = function () { TP.idx = Math.max(0, TP.idx - 1); drawTp(d); };
+      Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { TP.idx = +a.getAttribute('data-go'); drawTp(d); }; });
+      $('tp_ok').onclick = function () {
+        var mc = String(mcSel).replace(/\D/g, '').replace(/^0+/, ''), code = $('tp_code').value.trim(), ks = Object.keys(TP.vals), lb = (rc && rc.label) || 'MC' + mc;
+        if (!code) { toast('Nhập mã hàng.', 'err'); return; } if (!ks.length) { toast('Chưa nhập số nào.', 'err'); return; }
+        var txt = 'TS ' + page + ': ' + zs.filter(function (z) { return TP.vals[z.n]; }).map(function (z) { return z.n + '=' + TP.vals[z.n]; }).join('; ');
+        qPush('ocrUpload', [code, mc, { base64: TP.img.base64, type: TP.img.type }, 1, TP.img.ms, 'Nhập thông số'], 'Ảnh TS ' + lb + ' · ' + code).then(function () {
+          return qPush('addEvent', ['Thông số máy', txt.slice(0, 290), '', '', null, code, mc], 'Thông số ' + lb + ' · ' + code); }).then(function () { TP.img = null; TP.im = null; TP.vals = {}; TP.idx = 0; toast('Đã lưu hàng đợi ✓', 'ok'); draw(); });
+      };
+    }
+  }
   // ⚡ Quick report: khuôn đang chạy hôm nay (sản lượng tháng, FOH, shot × cav) + số máy có KH / đang chạy / đang điều chỉnh
   function drawQk(d) {
     var Q = d.qk || {}, L = Q.list || [], M = HUB().machines || [], n = function (v) { return Number(v || 0).toLocaleString('vi-VN'); };
@@ -572,6 +644,33 @@
     $('main').innerHTML = '<div class="qk"><h3>🧩 Khuôn đang chạy hôm nay</h3>' + (L.length ? L.map(card).join('') : '<div class="note">Chưa có khuôn chạy / có kế hoạch hôm nay.</div>') +
       '<h3>🏭 Máy ép hôm nay</h3><div class="qk3"><div><b>' + plan + '</b><span>Có kế hoạch</span></div><div><b style="color:var(--grn)">' + run + '</b><span>Đang chạy</span></div><div><b style="color:var(--amb)">' + adj + '</b><span>Đang điều chỉnh</span></div></div>' +
       (down ? '<div class="note" style="margin-top:6px">⚠ ' + down + ' máy đang hỏng / dừng sự cố</div>' : '') + '<div class="note" style="margin-top:8px">Cập nhật ' + esc(Q.at || '') + '</div></div>';
+  }
+  // 📋 Master đầy đủ: máy ép (mọi cột sheet Machines) + thiết bị; tìm kiếm, bấm để xem hết thông số
+  function drawMm(d) {
+    var v = S.mmV || 'mc', q = (S.mmQ || '').toLowerCase().trim(), MC = d.mm || [], EQ = (d.equip && d.equip.list) || [];
+    var has = function (o) { return !q || Object.keys(o).some(function (k) { return String(o[k] || '').toLowerCase().indexOf(q) >= 0; }); };
+    var kv = function (rows) { return '<div style="display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:8px;font-size:13px">' + rows.filter(function (r) { return r[1] !== '' && r[1] != null; }).map(function (r) { return '<span class="note">' + r[0] + '</span><b style="text-align:right">' + esc(r[1]) + '</b>'; }).join('') + '</div>'; };
+    var img = function (u) { return u ? '<img src="' + esc(u) + '" loading="lazy" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px">' : ''; };
+    var list;
+    if (v === 'mc') {
+      var A = MC.filter(has);
+      list = A.map(function (m) {
+        return '<details class="qm"><summary style="cursor:pointer"><b style="font-size:17px">' + esc(m.no) + '</b> <span class="note">' + esc([m.mf, m.md].filter(Boolean).join(' · ')) + '</span> <span class="qc" style="float:right">' + esc(m.st || '—') + '</span></summary>' + img(m.im) +
+          kv([['STT', m.sn], ['Hãng', m.mf], ['Model', m.md], ['Serial', m.se], ['Năm SX', m.yr], ['Ngày nhận', m.rc], ['Đường kính trục vít', m.scr], ['Dung tích phun', m.cap], ['Áp suất phun', m.prs], ['Lực kẹp', m.clp], ['Hành trình kẹp', m.stk], ['Hành trình đẩy', m.ej], ['Kích thước máy', m.sz], ['Khối lượng', m.wt], ['Tình trạng', m.st]]) + '</details>';
+      }).join('');
+      list = '<div class="note" style="margin:6px 2px">' + A.length + '/' + MC.length + ' máy</div>' + (list || '<div class="note">Không có.</div>');
+    } else {
+      var E = EQ.filter(has).sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+      list = '<div class="note" style="margin:6px 2px">' + E.length + '/' + EQ.length + ' thiết bị</div>' + E.map(function (e) {
+        return '<details class="qm"><summary style="cursor:pointer"><b style="font-size:17px">' + esc(e.id) + '</b> <span class="note">' + esc([e.mf, e.md].filter(Boolean).join(' · ')) + '</span> <span class="qc" style="float:right">' + esc(stNorm(e.st)) + '</span></summary>' + img(e.im) +
+          kv([['Mã', e.id], ['Hãng', e.mf], ['Model', e.md], ['Serial', e.sn], ['Máy ghép nối', e.pr], ['Tình trạng', stNorm(e.st)]]) + '<div style="text-align:right;margin-top:8px"><button class="mini" data-eq="' + esc(e.id) + '">✏️ Cập nhật / lịch sử</button></div></details>';
+      }).join('');
+    }
+    $('main').innerHTML = '<div class="qk"><div class="seg" id="mmSeg"><button data-v="mc" class="' + (v === 'mc' ? 'on' : '') + '">🏭 Máy ép (' + MC.length + ')</button><button data-v="eq" class="' + (v === 'eq' ? 'on' : '') + '">🧰 Thiết bị (' + EQ.length + ')</button></div>' +
+      '<input id="mmQ" type="search" placeholder="Tìm: mã, hãng, model, serial…" value="' + esc(S.mmQ || '') + '" style="width:100%;margin:8px 0">' + '<div id="mmL">' + list + '</div></div>';
+    $('mmSeg').onclick = function (e) { var b = e.target.closest('button'); if (b) { S.mmV = b.dataset.v; drawMm(d); } };
+    $('mmQ').oninput = function () { S.mmQ = this.value; var p = this.selectionStart; drawMm(d); var i = $('mmQ'); i.focus(); try { i.setSelectionRange(p, p); } catch (x) { /* bỏ qua */ } };
+    $('mmL').onclick = function (e) { var b = e.target.closest('[data-eq]'); if (b) openEq(b.dataset.eq); };
   }
   function drawRp(d) {
     var R = (d.rp && d.rp.list) || [], q = norm(S.q);
