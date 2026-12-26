@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v670</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v671</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -569,19 +569,19 @@
     if (TP.idx >= zs.length) TP.idx = 0;
     var cur = zs[TP.idx], val = cur ? (TP.vals[cur.n] || '') : '';
     var kb = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', '⌫'].map(function (k) { return '<button class="tpk" data-k="' + k + '">' + k + '</button>'; }).join('');
-    $('main').innerHTML = '<style>.tpk{font-size:26px;padding:14px 0;border-radius:12px}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.tpc{display:inline-block;padding:6px 10px;margin:2px;border-radius:14px;background:#e2e8f0;font-size:13px}.tpc.on{background:#1e40af;color:#fff}.tpc.ok{background:#bbf7d0;color:#166534}.tpc.ok.on{background:#166534;color:#fff}#tp_cv{width:100%;touch-action:none;border-radius:8px;background:#111;display:block}</style>' +
+    $('main').innerHTML = '<style>.tpk{font-size:24px;padding:10px 0;border-radius:12px}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.tpc{display:inline-block;padding:6px 10px;margin:2px;border-radius:14px;background:#e2e8f0;font-size:13px}.tpc.on{background:#1e40af;color:#fff}.tpc.ok{background:#bbf7d0;color:#166534}.tpc.ok.on{background:#166534;color:#fff}#tp_cv{width:100%;touch-action:none;border-radius:8px;background:#111;display:block}</style>' +
       '<div class="card"><b>🔢 Nhập thông số máy ép</b><div class="frm">' +
       '<label class="w">Máy<select id="tp_mc">' + opts(M.map(function (m) { return { v: String(m.mc), t: m.label || m.mc }; }), String(mcSel)) + '</select></label>' +
       '<label class="w">Trang màn hình<input id="tp_pg" list="dlTpP" value="' + esc(page) + '" autocomplete="off"><datalist id="dlTpP">' + pages.map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></label>' +
       '<label class="w">Mã hàng<input id="tp_code" list="dlTpC" value="' + esc(TP.code || run[0] || '') + '" autocomplete="off"><datalist id="dlTpC">' + I.map(function (x) { return '<option value="' + esc(x.c) + '">'; }).join('') + '</datalist></label>' +
       '<label class="w">📷 Ảnh màn hình<input type="file" id="tp_f" accept="image/*"></label></div>' +
       '<div style="display:flex;gap:6px;margin:6px 0"><button id="tp_m1" class="' + (TP.mode === 'enter' ? 'pri' : '') + '">🔢 Nhập số</button><button id="tp_m2" class="' + (TP.mode === 'zone' ? 'pri' : '') + '">✏️ Đăng ký vùng (' + zs.length + ')</button></div></div>' +
-      (TP.img ? '<div class="card" style="margin-top:8px">' + (TP.mode === 'zone' ? '<div class="note">Kéo ngón tay trên ảnh để khoanh 1 ô thông số, rồi đặt tên và bấm Lưu vùng.</div>' : (cur ? '<div style="font-weight:700;margin-bottom:4px">' + esc(cur.n) + ' <span class="note">(' + (TP.idx + 1) + '/' + zs.length + ')</span></div>' : '<div class="note">Trang này chưa có vùng – bấm “Đăng ký vùng”.</div>')) +
+      (TP.img ? '<div class="card" style="margin-top:8px">' + (TP.mode === 'zone' ? '<div class="note">Kéo ngón tay trên ảnh để khoanh 1 ô thông số, rồi đặt tên và bấm Lưu vùng.</div>' : (cur ? '<div style="font-weight:700;margin-bottom:2px">' + esc(cur.n) + ' <span class="note">(' + (TP.idx + 1) + '/' + zs.length + ')</span></div>' : '<div class="note">Trang này chưa có vùng – bấm “Đăng ký vùng”.</div>')) +
         '<canvas id="tp_cv"></canvas>' : '<div class="card note" style="margin-top:8px">Chọn ảnh màn hình để bắt đầu.</div>') +
       (TP.img && TP.mode === 'zone' ? '<div class="card" style="margin-top:8px"><div class="frm"><label class="w">Tên vùng<input id="tp_zn" placeholder="vd: Nhiệt vòi phun 1"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="pri" id="tp_zs">💾 Lưu vùng</button></div>' +
         '<div style="margin-top:6px">' + zs.map(function (z, i) { return '<span class="tpc">' + esc(z.n) + ' <a data-del="' + i + '" style="color:#b91c1c">✕</a></span>'; }).join('') + '</div></div>' : '') +
-      (TP.img && TP.mode === 'enter' && cur ? '<div class="card" style="margin-top:8px"><div style="font-size:34px;font-weight:700;text-align:center;min-height:44px" id="tp_val">' + esc(val || '—') + '</div><div class="tpg">' + kb + '</div>' +
-        '<div style="display:flex;gap:8px"><button id="tp_pv" style="flex:1;padding:12px">‹ Trước</button><button id="tp_cl" style="flex:1;padding:12px">C</button><button id="tp_nx" class="pri" style="flex:2;padding:12px">Tiếp ›</button></div>' +
+      (TP.img && TP.mode === 'enter' && cur ? '<div class="card" style="margin-top:8px"><div style="font-size:30px;font-weight:700;text-align:center;min-height:38px" id="tp_val">' + esc(val || '—') + '</div><div class="tpg">' + kb + '</div>' +
+        '<div style="display:flex;gap:8px"><button id="tp_pv" style="flex:1;padding:12px">‹</button><button id="tp_cl" style="flex:1;padding:12px">C</button><button id="tp_nx" class="pri" style="flex:3;padding:12px;font-size:18px">OK ›</button></div>' +
         '<div style="margin-top:8px">' + zs.map(function (z, i) { return '<a class="tpc' + (TP.vals[z.n] ? ' ok' : '') + (i === TP.idx ? ' on' : '') + '" data-go="' + i + '">' + esc(z.n) + (TP.vals[z.n] ? ' = ' + esc(TP.vals[z.n]) : '') + '</a>'; }).join('') + '</div>' +
         '<div style="text-align:right;margin-top:10px"><button class="pri" id="tp_ok">📤 Lưu & nạp (ảnh + thông số)</button></div></div>' : '');
     $('tp_mc').onchange = function () { TP.mc = this.value; TP.code = ''; TP.vals = {}; TP.idx = 0; drawTp(d); };
@@ -594,7 +594,7 @@
       var im = TP.im; if (!im) return; var g = cv.getContext('2d');
       if (TP.mode === 'enter' && cur) {   // phóng to vùng hiện tại
         var sx = cur.x * im.width, sy = cur.y * im.height, sw = cur.w * im.width, sh = cur.h * im.height, W = cv.parentNode.clientWidth || 340, k = W / sw;
-        cv.width = W; cv.height = Math.max(60, Math.min(Math.round(sh * k), 220)); g.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+        cv.width = W; cv.height = Math.max(60, Math.min(Math.round(sh * k), 130)); g.drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
       } else {
         var W2 = cv.parentNode.clientWidth || 340; cv.width = W2; cv.height = Math.round(W2 * im.height / im.width); g.drawImage(im, 0, 0, cv.width, cv.height);
         g.lineWidth = 2; zs.forEach(function (z, i) { g.strokeStyle = i === TP.idx && TP.mode === 'enter' ? '#f59e0b' : '#22c55e'; g.strokeRect(z.x * cv.width, z.y * cv.height, z.w * cv.width, z.h * cv.height); g.fillStyle = '#22c55e'; g.font = '12px sans-serif'; g.fillText(z.n, z.x * cv.width + 2, z.y * cv.height - 3); });
@@ -616,7 +616,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('.tpk'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = TP.vals[cur.n] || '';
         if (k === '⌫') v = v.slice(0, -1); else if (k === '.') { if (v.indexOf('.') < 0) v = (v || '0') + '.'; } else if (v.length < 8) v += k; if (v) TP.vals[cur.n] = v; else delete TP.vals[cur.n]; upd(); }; });
       $('tp_cl').onclick = function () { delete TP.vals[cur.n]; upd(); };
-      $('tp_nx').onclick = function () { TP.idx = Math.min(zs.length - 1, TP.idx + 1); drawTp(d); }; $('tp_pv').onclick = function () { TP.idx = Math.max(0, TP.idx - 1); drawTp(d); };
+      $('tp_nx').onclick = function () { if (TP.idx >= zs.length - 1) { $('tp_ok').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Hết vùng – bấm 📤 Lưu & nạp', 'ok'); return; } TP.idx++; drawTp(d); }; $('tp_pv').onclick = function () { TP.idx = Math.max(0, TP.idx - 1); drawTp(d); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { TP.idx = +a.getAttribute('data-go'); drawTp(d); }; });
       $('tp_ok').onclick = function () {
         var mc = String(mcSel).replace(/\D/g, '').replace(/^0+/, ''), code = $('tp_code').value.trim(), ks = Object.keys(TP.vals), lb = (rc && rc.label) || 'MC' + mc;
