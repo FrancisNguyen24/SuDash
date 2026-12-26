@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v673</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v674</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -557,30 +557,32 @@
   }
 
   // 🔢 Nhập thông số: chụp ảnh màn hình -> vùng (zone) đã đăng ký theo máy+trang -> phóng to từng vùng, nhập số bằng bàn phím số trên màn hình (không bật bàn phím máy)
+  var TP_PG = ['Temp', 'Clamp', 'EJ', 'Injection', 'Monitor', 'Hình mtc', 'Hình khuôn'];
   var TP = { mode: 'enter', vals: {}, idx: 0, img: null, im: null, pend: null };
   function tpZones() { try { return JSON.parse(localStorage.getItem('sdZones') || '{}'); } catch (e) { return {}; } }
   function tpSaveZ(z) { try { localStorage.setItem('sdZones', JSON.stringify(z)); } catch (e) { toast('Không lưu được vùng.', 'err'); } }
   function drawTp(d) {
     var M = (d.lists && d.lists.mcs) || [], I = d.items || [], mcSel = TP.mc || (M[0] && M[0].mc) || '', rc = M.filter(function (m) { return String(m.mc) === String(mcSel); })[0];
     var OT = d.ot || {}, tk = OT.m && OT.m[String(mcSel)], TT = tk && OT.t && OT.t[tk], scs = TT ? Object.keys(TT.sc || {}) : [];
-    var page = TP.page && (!scs.length || scs.indexOf(TP.page) >= 0) ? TP.page : (scs[0] || 'Trang 1'), mdl = ((d.mm || []).filter(function (m) { return String(m.key) === String(mcSel) || String(m.no) === String(mcSel); })[0] || {}).md, base = mdl ? 'M:' + mdl : String(mcSel), key = base + '|' + page, Z = tpZones(), zs = Z[key] || Z[String(mcSel) + '|' + page] || [], fromTpl = false;
+    var page = TP.page && (!scs.length || scs.indexOf(TP.page) >= 0) ? TP.page : (scs[0] || TP_PG[0]), mdl = ((d.mm || []).filter(function (m) { return String(m.key) === String(mcSel) || String(m.no) === String(mcSel); })[0] || {}).md, base = mdl ? 'M:' + mdl : String(mcSel), key = base + '|' + page, Z = tpZones(), zs = Z[key] || Z[String(mcSel) + '|' + page] || [], fromTpl = false;
     if (scs.length && TT.sc[page]) { var SF = TT.sc[page]; zs = Object.keys(SF).filter(function (k) { return SF[k] && SF[k].vb; }).map(function (k) { var b = SF[k].vb; return { n: (OT.k && OT.k[k]) || k, x: b[0] / 1000, y: b[1] / 1000, w: (b[2] - b[0]) / 1000, h: (b[3] - b[1]) / 1000 }; })
       .sort(function (a, b) { return Math.round(a.y * 12) - Math.round(b.y * 12) || a.x - b.x; }); fromTpl = true; }
     var run = rc ? I.filter(function (x) { return (x.tm || []).indexOf(String(rc.label || rc.mc)) >= 0; }).map(function (x) { return x.c; }) : [];
     var pages = Object.keys(Z).filter(function (k) { return k.split('|')[0] === base || k.split('|')[0] === String(mcSel); }).map(function (k) { return k.split('|')[1]; });
-    if (pages.indexOf(page) < 0) pages.push(page);
+    TP_PG.forEach(function (p) { if (pages.indexOf(p) < 0) pages.push(p); }); if (pages.indexOf(page) < 0) pages.push(page); pages.sort(function (a, b) { var i = TP_PG.indexOf(a), j = TP_PG.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     if (TP.idx >= zs.length) TP.idx = 0;
     var cur = zs[TP.idx], val = cur ? (TP.vals[cur.n] || '') : '';
     var kb = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', '⌫', '-', 'SEP', ''].map(function (k) { return (k ? '<button class="tpk" data-k="' + k + '">' + (k === 'SEP' ? '␣ ngăn' : k) + '</button>' : '<span></span>'); }).join('');
     $('main').innerHTML = '<style>.tpk{font-size:24px;padding:10px 0;border-radius:12px}.tpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.tpc{display:inline-block;padding:6px 10px;margin:2px;border-radius:14px;background:#e2e8f0;font-size:13px}.tpc.on{background:#1e40af;color:#fff}.tpc.ok{background:#bbf7d0;color:#166534}.tpc.ok.on{background:#166534;color:#fff}#tp_cv{width:100%;touch-action:none;border-radius:8px;background:#111;display:block}</style>' +
       '<div class="card"><b>🔢 Nhập thông số máy ép</b><div class="frm">' +
       '<label class="w">Máy<select id="tp_mc">' + opts(M.map(function (m) { return { v: String(m.mc), t: m.label || m.mc }; }), String(mcSel)) + '</select></label>' +
-      (scs.length ? '<label class="w">Màn hình (mẫu master)<select id="tp_pg">' + opts(scs, page) + '</select></label>' : '<label class="w">Trang màn hình' + (mdl ? ' (dùng chung cho máy ' + esc(mdl) + ')' : '') + '<input id="tp_pg" list="dlTpP" value="' + esc(page) + '" autocomplete="off"><datalist id="dlTpP">' + pages.map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></label>') +
+      (scs.length ? '<label class="w">Màn hình (mẫu master)<select id="tp_pg">' + opts(scs, page) + '</select></label>' : '<label class="w">Màn hình' + (mdl ? ' (vùng dùng chung máy ' + esc(mdl) + ')' : '') + '<select id="tp_pg">' + opts(pages, page) + '</select></label>') +
       '<label class="w">Mã hàng<input id="tp_code" list="dlTpC" value="' + esc(TP.code || run[0] || '') + '" autocomplete="off"><datalist id="dlTpC">' + I.map(function (x) { return '<option value="' + esc(x.c) + '">'; }).join('') + '</datalist></label>' +
       '<label class="w">📷 Ảnh màn hình<input type="file" id="tp_f" accept="image/*"></label></div>' +
       '<div style="display:flex;gap:6px;margin:6px 0"><button id="tp_m1" class="' + (TP.mode === 'enter' ? 'pri' : '') + '">🔢 Nhập số</button><button id="tp_m2" class="' + (TP.mode === 'zone' ? 'pri' : '') + '">' + (fromTpl ? '👁 Vùng master (' + zs.length + ')' : '✏️ Đăng ký vùng (' + zs.length + ')') + '</button></div></div>' +
       (TP.img ? '<div class="card" style="margin-top:8px">' + (TP.mode === 'zone' ? '<div class="note">Kéo ngón tay trên ảnh để khoanh 1 ô thông số, rồi đặt tên và bấm Lưu vùng.</div>' : (cur ? '<div style="font-weight:700;margin-bottom:2px">' + esc(cur.n) + ' <span class="note">(' + (TP.idx + 1) + '/' + zs.length + ')</span></div>' : '<div class="note">Trang này chưa có vùng – bấm “Đăng ký vùng”.</div>')) +
         '<canvas id="tp_cv"></canvas>' : '<div class="card note" style="margin-top:8px">Chọn ảnh màn hình để bắt đầu.</div>') +
+      (TP.img && TP.mode === 'enter' && !cur ? '<div class="card" style="margin-top:8px"><div class="note">Màn này chưa có vùng số (hoặc chỉ là ảnh, như Hình mtc / Hình khuôn). Bấm để nạp ảnh luôn.</div><div style="text-align:right;margin-top:8px"><button class="pri" id="tp_ph">📤 Nạp ảnh</button></div></div>' : '') +
       (TP.img && TP.mode === 'zone' && fromTpl ? '<div class="card note" style="margin-top:8px">Vùng lấy từ mẫu đã đăng ký trên master (sửa ở Dashboard › Kho ảnh thông số). Bấm “Nhập số” để nhập.</div>' : '') +
       (TP.img && TP.mode === 'zone' && !fromTpl ? '<div class="card" style="margin-top:8px"><div class="frm"><label class="w">Tên vùng<input id="tp_zn" placeholder="vd: Nhiệt vòi phun 1"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="pri" id="tp_zs">💾 Lưu vùng</button></div>' +
         '<div style="margin-top:6px">' + zs.map(function (z, i) { return '<span class="tpc">' + esc(z.n) + ' <a data-del="' + i + '" style="color:#b91c1c">✕</a></span>'; }).join('') + '</div></div>' : '') +
@@ -594,6 +596,8 @@
     $('tp_m1').onclick = function () { TP.mode = 'enter'; drawTp(d); }; $('tp_m2').onclick = function () { TP.mode = 'zone'; TP.pend = null; drawTp(d); };
     $('tp_f').onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (!f) return; photoPick(f).then(function (ph) { ph.ms = f.lastModified || Date.now(); TP.img = ph; TP.im = null; TP.vals = {}; TP.idx = 0; drawTp(d); }).catch(function (er) { toast(er.message, 'err'); }); };
     if (!TP.img) return;
+    if ($('tp_ph')) $('tp_ph').onclick = function () { var mc = String(mcSel).replace(/\D/g, '').replace(/^0+/, ''), code = $('tp_code').value.trim(); if (!code) { toast('Nhập mã hàng.', 'err'); return; }
+      qPush('ocrUpload', [code, mc, { base64: TP.img.base64, type: TP.img.type }, 1, TP.img.ms, page], 'Ảnh ' + page + ' · ' + ((rc && rc.label) || 'MC' + mc) + ' · ' + code).then(function () { TP.img = null; TP.im = null; draw(); }); };
     var cv = $('tp_cv'), paint = function () {
       var im = TP.im; if (!im) return; var g = cv.getContext('2d');
       if (TP.mode === 'enter' && cur) {   // phóng to vùng hiện tại
