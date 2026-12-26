@@ -618,7 +618,7 @@
     } else if (cur) {
       var upd = function () { $('tp_val').textContent = TP.vals[cur.n] || '—'; };
       Array.prototype.forEach.call(document.querySelectorAll('.tpk'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'), v = TP.vals[cur.n] || '';
-        if (k === '⌫') v = v.slice(0, -1); else if (k === 'SEP') { if (v && v.slice(-1) !== ' ') v += ' '; } else if (k === '-') { if (v.slice(-1) !== '-') v += '-'; } else if (k === '.') { if (v.indexOf('.') < 0) v = (v || '0') + '.'; } else if (v.length < 40) v += k; if (v.trim()) TP.vals[cur.n] = v; else delete TP.vals[cur.n]; upd(); }; });
+        if (k === '⌫') v = v.slice(0, -1); else if (k === 'SEP') { if (v && v.slice(-1) !== ' ') v += ' '; } else if (k === '-') { if (v.slice(-1) !== '-') v += '-'; } else if (k === '.') { if (v.split(' ').pop().indexOf('.') < 0) v = (v && v.slice(-1) !== ' ' && v.slice(-1) !== '-' ? v : v + '0') + '.'; } else if (v.length < 40) v += k; if (v.trim()) TP.vals[cur.n] = v; else delete TP.vals[cur.n]; upd(); }; });
       $('tp_cl').onclick = function () { delete TP.vals[cur.n]; upd(); };
       $('tp_nx').onclick = function () { if (TP.idx >= zs.length - 1) { $('tp_ok').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Hết vùng – bấm 📤 Lưu & nạp', 'ok'); return; } TP.idx++; drawTp(d); }; $('tp_pv').onclick = function () { TP.idx = Math.max(0, TP.idx - 1); drawTp(d); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (a) { a.onclick = function () { TP.idx = +a.getAttribute('data-go'); drawTp(d); }; });
