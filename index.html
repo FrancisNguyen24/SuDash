@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v674</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v675</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -558,6 +558,13 @@
 
   // 🔢 Nhập thông số: chụp ảnh màn hình -> vùng (zone) đã đăng ký theo máy+trang -> phóng to từng vùng, nhập số bằng bàn phím số trên màn hình (không bật bàn phím máy)
   var TP_PG = ['Temp', 'Clamp', 'EJ', 'Injection', 'Monitor', 'Hình mtc', 'Hình khuôn'];
+  var TP_NM = {
+    Temp: ['Nhiệt SET (Noz→Feed)', 'Nhiệt REAL (Noz→Feed)', 'Control % (Noz→Feed)', 'Hold temp', 'Holding temp', 'Retain mon tm', 'Nhiệt MTC SET', 'Nhiệt MTC thực'],
+    Clamp: ['Lực kẹp (kN)', 'Tốc độ đóng khuôn', 'Vị trí đóng khuôn', 'Low pressure clamp – áp', 'Low pressure clamp – vị trí', 'Tốc độ mở khuôn', 'Vị trí mở khuôn', 'Hành trình mở khuôn'],
+    EJ: ['Hành trình Eject (mm)', 'Số lần Eject', 'Tốc độ Eject', 'Áp Eject', 'Vị trí Eject', 'Thời gian Eject', 'Core in/out'],
+    Injection: ['Thời gian phun giới hạn', 'Tốc độ phun', 'Vị trí đổi tốc phun', 'Áp phun giới hạn', 'Áp giữ', 'Thời gian giữ', 'Tốc độ giữ', 'V-P chuyển (mm)', 'Back pressure', 'Tốc độ quay vít', 'Dosing end (mm)', 'Pull back trước dosing', 'Pull back sau dosing', 'Thời gian làm nguội', 'Cushion min'],
+    Monitor: ['Cycle time', 'Filling time', 'Dose time', 'Peak pressure', 'Cushion', 'Min cushion', 'Shot count', 'Dosing position']
+  };
   var TP = { mode: 'enter', vals: {}, idx: 0, img: null, im: null, pend: null };
   function tpZones() { try { return JSON.parse(localStorage.getItem('sdZones') || '{}'); } catch (e) { return {}; } }
   function tpSaveZ(z) { try { localStorage.setItem('sdZones', JSON.stringify(z)); } catch (e) { toast('Không lưu được vùng.', 'err'); } }
@@ -584,7 +591,7 @@
         '<canvas id="tp_cv"></canvas>' : '<div class="card note" style="margin-top:8px">Chọn ảnh màn hình để bắt đầu.</div>') +
       (TP.img && TP.mode === 'enter' && !cur ? '<div class="card" style="margin-top:8px"><div class="note">Màn này chưa có vùng số (hoặc chỉ là ảnh, như Hình mtc / Hình khuôn). Bấm để nạp ảnh luôn.</div><div style="text-align:right;margin-top:8px"><button class="pri" id="tp_ph">📤 Nạp ảnh</button></div></div>' : '') +
       (TP.img && TP.mode === 'zone' && fromTpl ? '<div class="card note" style="margin-top:8px">Vùng lấy từ mẫu đã đăng ký trên master (sửa ở Dashboard › Kho ảnh thông số). Bấm “Nhập số” để nhập.</div>' : '') +
-      (TP.img && TP.mode === 'zone' && !fromTpl ? '<div class="card" style="margin-top:8px"><div class="frm"><label class="w">Tên vùng<input id="tp_zn" placeholder="vd: Nhiệt vòi phun 1"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="pri" id="tp_zs">💾 Lưu vùng</button></div>' +
+      (TP.img && TP.mode === 'zone' && !fromTpl ? '<div class="card" style="margin-top:8px"><div class="frm"><label class="w">Tên vùng (chọn từ danh sách)<select id="tp_zp"><option value="">— chọn thông số —</option>' + (TP_NM[page] || []).filter(function (n) { return !zs.some(function (z) { return z.n === n; }); }).map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '<option value="__">✎ Tên khác…</option></select></label><label class="w" id="tp_zl" style="display:none">Tên khác<input id="tp_zn" placeholder="gõ tên"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="pri" id="tp_zs">💾 Lưu vùng</button></div>' +
         '<div style="margin-top:6px">' + zs.map(function (z, i) { return '<span class="tpc">' + esc(z.n) + ' <a data-del="' + i + '" style="color:#b91c1c">✕</a></span>'; }).join('') + '</div></div>' : '') +
       (TP.img && TP.mode === 'enter' && cur ? '<div class="card" style="margin-top:8px"><div style="font-size:30px;font-weight:700;text-align:center;min-height:38px" id="tp_val">' + esc(val || '—') + '</div><div class="tpg">' + kb + '</div>' +
         '<div style="display:flex;gap:8px"><button id="tp_pv" style="flex:1;padding:12px">‹</button><button id="tp_cl" style="flex:1;padding:12px">C</button><button id="tp_nx" class="pri" style="flex:3;padding:12px;font-size:18px">OK ›</button></div>' +
@@ -615,7 +622,8 @@
       cv.onpointerdown = function (e) { st = pt(e); cv.setPointerCapture(e.pointerId); };
       cv.onpointermove = function (e) { if (!st) return; var p = pt(e); TP.pend = { x: Math.min(st.x, p.x), y: Math.min(st.y, p.y), w: Math.abs(p.x - st.x), h: Math.abs(p.y - st.y) }; paint(); };
       cv.onpointerup = function () { st = null; };
-      $('tp_zs').onclick = function () { var n = $('tp_zn').value.trim(); if (!TP.pend || TP.pend.w < 0.01 || TP.pend.h < 0.01) { toast('Khoanh 1 ô trên ảnh trước.', 'err'); return; } if (!n) { toast('Nhập tên vùng.', 'err'); return; }
+      $('tp_zp').onchange = function () { $('tp_zl').style.display = this.value === '__' ? '' : 'none'; };
+      $('tp_zs').onclick = function () { var sv = $('tp_zp').value, n = (sv === '__' ? $('tp_zn').value : sv).trim(); if (!TP.pend || TP.pend.w < 0.01 || TP.pend.h < 0.01) { toast('Khoanh 1 ô trên ảnh trước.', 'err'); return; } if (!n) { toast('Chọn tên vùng.', 'err'); return; }
         if (zs.some(function (z) { return z.n === n; })) { toast('Tên vùng đã có.', 'err'); return; }
         var Z2 = tpZones(); Z2[key] = (Z2[key] || zs).concat([{ n: n, x: TP.pend.x, y: TP.pend.y, w: TP.pend.w, h: TP.pend.h }]); tpSaveZ(Z2); TP.pend = null; drawTp(d); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-del]'), function (a) { a.onclick = function () { var Z2 = tpZones(); (Z2[key] || zs).splice(+a.getAttribute('data-del'), 1); tpSaveZ(Z2); drawTp(d); }; });
