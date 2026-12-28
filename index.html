@@ -17,6 +17,18 @@
   .qr { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:7px 0; border-top:1px dashed var(--line) } .qr span { color:#475569; font-size:13px } .qr strong { font-size:20px; text-align:right } .qr strong small { font-size:12px; font-weight:500; color:#64748b; display:block }
   .qbar { height:8px; background:#e2e8f0; border-radius:6px; overflow:hidden; margin-top:4px } .qbar div { height:100%; background:var(--grn) } .qbar.soon div { background:var(--amb) } .qbar.over div { background:var(--red) }
   .qk3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px } .qk3 div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 6px; text-align:center } .qk3 b { display:block; font-size:34px; line-height:1.1 } .qk3 span { font-size:12px; color:#475569 }
+  /* 🟩 Theme Matrix: nền đen, chữ xanh lá kiểu màn hình code */
+  body.mx, body.mx * { color:#00ff41 !important; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace !important; border-color:#0b7a2a !important; text-shadow:0 0 3px rgba(0,255,65,.35); }
+  body.mx { background:#000 !important; }
+  body.mx *:not(img):not(canvas):not(button):not(input):not(select):not(textarea):not(th):not(.chip):not(header) { background-color:transparent !important; }
+  body.mx header, body.mx nav, body.mx #bnav { background:#001a06 !important; }
+  body.mx th { background:#003b12 !important; }
+  body.mx button, body.mx input, body.mx select, body.mx textarea, body.mx .chip { background:#04140a !important; border:1px solid #0b7a2a !important; }
+  body.mx button.pri, body.mx nav button.on, body.mx .tpc.on { background:#0b5d22 !important; box-shadow:0 0 6px #00ff41; }
+  body.mx dialog, body.mx .card, body.mx .qm, body.mx .tpc { background:#020a04 !important; }
+  body.mx a, body.mx .note, body.mx small { color:#00c030 !important; }
+  body.mx ::placeholder { color:#087a25 !important; }
+  body.mx .tpk { font-size:24px; }
   :root { --b:#1e3a8a; --bg:#f1f5f9; --line:#e2e8f0; --red:#dc2626; --grn:#15803d; --amb:#d97706; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.35 "Segoe UI",Arial,sans-serif; background:var(--bg); color:#0f172a; }
@@ -95,11 +107,12 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v678</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v679</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
   <button class="pri" id="bRef" title="Tải dữ liệu mới nhất ngay"><span>⟳</span><span class="lb"> Cập nhật</span></button>
+  <button id="bTh" title="Đổi giao diện sáng / Matrix"><span>🟩</span></button>
   <button id="bCfg"><span>⚙</span><span class="lb"> Cài đặt</span></button>
 </header>
 <nav id="tabs">
@@ -160,6 +173,8 @@
       .then(function (j) { if (!j || !j.ok) { var er = new Error((j && j.error) || 'Lỗi không rõ'); er.srv = true; throw er; } return j; });
   }
   function rd(fn, args) { return post({ act: 'read', fn: fn, args: args || [] }).then(function (j) { return j.res; }); }
+  function thApply() { var on = false; try { on = localStorage.getItem('sdTheme') === 'mx'; } catch (e) { /* bỏ qua */ } document.body.classList.toggle('mx', on); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', on ? '#000000' : '#1e3a8a'); }
+  thApply(); var bTh = document.getElementById('bTh'); if (bTh) bTh.onclick = function () { var on = document.body.classList.contains('mx'); try { localStorage.setItem('sdTheme', on ? '' : 'mx'); } catch (e) { /* bỏ qua */ } thApply(); };
   var busy = false;
   function setSt(t, k) { var e = $('st'); e.textContent = t; e.className = 'chip ' + (k || ''); }
   function refresh(force) {
