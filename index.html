@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v675</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v676</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -171,7 +171,7 @@
       if (!force && S.data && S.data.gen === v.gen) { setSt('Mới nhất ✓ (' + (Date.now() - t0) + 'ms)', 'ok'); return; }
       setSt('Đang tải phần nhẹ…', 'wait');
       return post({ act: 'core' }).then(function (a) {
-        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items', 'dos', 'qk', 'mm', 'ot'];
+        var old = S.data || {}, nd = a, KS = ['k30', 'stops', 'hs', 'equip', 'events', 'rp', 'items', 'dos', 'qk', 'mm', 'ot', 'pc'];
         nd.inv = { parts: a.inv.parts, log: (old.inv && old.inv.log) || [], depts: (old.inv && old.inv.depts) || [] };
         KS.forEach(function (k) { if (old[k] !== undefined) nd[k] = old[k]; });
         nd.gen = ''; nd.got = new Date().toLocaleString('vi-VN'); S.data = nd; S.show = 200; dbPut('bundle', nd);
@@ -201,7 +201,7 @@
     showAt();
     var d = S.data, m = $('main');
     if (!d && S.tab !== 'q') { m.innerHTML = '<p>Chưa có dữ liệu. Bấm <b>⚙ Cài đặt</b> dán link + khoá rồi <b>Lưu & cập nhật</b>.</p>'; return; }
-    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'mm') drawMm(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'tp') drawTp(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
+    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'mm') drawMm(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'tp') drawTp(d); else if (S.tab === 'pc') drawPc(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
   }
   function bar(extra) {
     return '<div class="bar"><input type="search" id="q" placeholder="Tìm…" value="' + esc(S.q) + '">' + (extra || '') + '</div>';
@@ -247,7 +247,7 @@
   function goTab(t) { S.tab = t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x.dataset.t === t ? 'on' : ''; }); syncNav(); draw(); try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ } }
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
   function openMore() {
-    var T = [['tp', '🔢 Nhập thông số'], ['qk', '⚡ Quick report'], ['mm', '📋 Master máy & thiết bị'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
+    var T = [['pc', '📊 Tiến độ điện tử hoá TS'], ['tp', '🔢 Nhập thông số'], ['qk', '⚡ Quick report'], ['mm', '📋 Master máy & thiết bị'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
     $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid" style="margin-top:10px">' + T.map(function (x) { return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
     $('mNo').onclick = function () { $('dlgM').close(); };
     $('mBody').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { $('dlgM').close(); goTab(b.dataset.g); } };
@@ -642,6 +642,23 @@
           return qPush('addEvent', ['Thông số máy', txt.slice(0, 290), '', '', null, code, mc], 'Thông số ' + lb + ' · ' + code); }).then(function () { TP.img = null; TP.im = null; TP.vals = {}; TP.idx = 0; toast('Đã lưu hàng đợi ✓', 'ok'); draw(); });
       };
     }
+  }
+  // 📊 Tiến độ điện tử hoá thông số: kiện 4M có đổi thông số -> đã có Thongsomay / ảnh đã đọc / ảnh chưa đọc / chưa có ảnh; mã-máy đang chạy chưa có bộ thông số
+  var PCF = 'all';
+  function drawPc(d) {
+    var P = d.pc; if (!P || P.error) { $('main').innerHTML = '<div class="card note">Chưa có dữ liệu tiến độ' + (P && P.error ? ' (' + esc(P.error) + ')' : ' – cần deploy Code.gs v672 rồi bấm ⟳') + '.</div>'; return; }
+    var C = P.cnt || {}, N = { ts: '✅ Đã điện tử hoá', read: '🟡 Ảnh đã đọc, chưa vào bảng', unread: '🟠 Có ảnh, chưa đọc', none: '🔴 Chưa có ảnh' }, pc = function (v) { return P.n4m ? Math.round(100 * v / P.n4m) + '%' : '–'; };
+    var tile = function (k, c) { return '<div data-f="' + k + '" style="flex:1;min-width:46%;padding:8px;border-radius:10px;background:' + c + ';' + (PCF === k ? 'outline:2px solid #1e40af;' : '') + '"><b style="font-size:22px">' + (C[k] || 0) + '</b> <small>' + pc(C[k] || 0) + '</small><div class="note">' + N[k] + '</div></div>'; };
+    var L = (P.rows || []).filter(function (x) { return PCF === 'all' || x.st === PCF; });
+    $('main').innerHTML = '<div class="card"><b>📊 Điện tử hoá thông số</b><div class="note">Cập nhật ' + esc(P.at || '') + '</div>' +
+      '<div style="margin:6px 0"><b>' + P.n4m + '</b> kiện 4M có đổi thông số · <b>' + P.nTs + '</b> bản ghi trong bảng Thongsomay · <b>' + P.nSets + '</b> bộ ảnh (<b style="color:#c2410c">' + P.nSetsUnread + '</b> chưa đọc)</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tile('ts', '#dcfce7') + tile('read', '#fef9c3') + tile('unread', '#ffedd5') + tile('none', '#fee2e2') + '</div>' +
+      '<div style="margin-top:8px"><button data-f="all" class="' + (PCF === 'all' ? 'pri' : '') + '">Tất cả (' + P.n4m + ')</button></div></div>' +
+      '<div class="card" style="margin-top:8px"><b>Kiện 4M cần làm</b> <span class="note">' + L.length + ' dòng' + (P.n4m > 400 ? ' (hiện tối đa 400)' : '') + '</span>' +
+      (L.length ? '<table><thead><tr><th>Mã</th><th>Máy</th><th>Ngày</th><th>TT</th></tr></thead><tbody>' + L.slice(0, 200).map(function (x) { return '<tr><td>' + esc(x.code) + '<br><small class="note">' + esc(x.desc) + '</small></td><td>' + esc(x.mc) + '</td><td>' + esc(x.date) + '</td><td>' + (N[x.st] || '').slice(0, 2) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Không có.</div>') + '</div>' +
+      '<div class="card" style="margin-top:8px"><b>Mã + máy đang chạy (60 ngày) chưa có bộ thông số: ' + P.nMiss + ' / ' + P.running + '</b>' +
+      (P.miss && P.miss.length ? '<table><thead><tr><th>Mã</th><th>Máy</th><th>SL input</th></tr></thead><tbody>' + P.miss.slice(0, 100).map(function (x) { return '<tr><td>' + esc(x.code) + '</td><td>' + esc(x.mc) + '</td><td>' + Number(x.qty).toLocaleString('vi-VN') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Đủ cả.</div>') + '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (e) { e.onclick = function () { PCF = e.getAttribute('data-f'); drawPc(d); }; });
   }
   // ⚡ Quick report: khuôn đang chạy hôm nay (sản lượng tháng, FOH, shot × cav) + số máy có KH / đang chạy / đang điều chỉnh
   function drawQk(d) {
