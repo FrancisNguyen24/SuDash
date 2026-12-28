@@ -95,7 +95,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v677</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v678</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -159,6 +159,7 @@
       .then(function (r) { return r.json(); })
       .then(function (j) { if (!j || !j.ok) { var er = new Error((j && j.error) || 'Lỗi không rõ'); er.srv = true; throw er; } return j; });
   }
+  function rd(fn, args) { return post({ act: 'read', fn: fn, args: args || [] }).then(function (j) { return j.res; }); }
   var busy = false;
   function setSt(t, k) { var e = $('st'); e.textContent = t; e.className = 'chip ' + (k || ''); }
   function refresh(force) {
@@ -652,13 +653,18 @@
     }
   }
   // 📊 Tiến độ điện tử hoá thông số: kiện 4M có đổi thông số -> đã có Thongsomay / ảnh đã đọc / ảnh chưa đọc / chưa có ảnh; mã-máy đang chạy chưa có bộ thông số
-  var PCF = 'all';
+  var PCF = 'all', PCL = null, PCB = false;
+  function pcLoad(d) { if (PCB) return; PCB = true; PCL = { loading: 1 }; drawPc(d); rd('getParamCoverage').then(function (r) { PCL = r; PCB = false; drawPc(d); }).catch(function (e) { PCL = { error: e.message }; PCB = false; drawPc(d); }); }
   function drawPc(d) {
-    var P = d.pc; if (!P || P.error) { $('main').innerHTML = pcMatrix(d) + '<div class="card note" style="margin-top:8px">Số liệu 4M / Thongsomay / ảnh chưa đọc cần deploy Code.gs v672 (làm sau khi ngồi máy).</div>'; return; }
+    var P = PCL && !PCL.error && !PCL.loading ? PCL : d.pc;
+    if (!P && !PCL) { pcLoad(d); return; }
+    if (PCL && PCL.loading && !P) { $('main').innerHTML = '<div class="card note">⏳ Đang đọc dữ liệu thông số trực tiếp từ hệ thống… (có thể mất 20–60 giây)</div>' + pcMatrix(d); return; }
+    if (!P && PCL && PCL.error) { $('main').innerHTML = '<div class="card" style="color:#b91c1c">❌ ' + esc(PCL.error) + '<div class="note">Nếu báo “chưa được phép đọc” hoặc “unknown act” là Code.gs v672 chưa deploy.</div><button id="pcR">↻ Thử lại</button></div>' + pcMatrix(d); $('pcR').onclick = function () { PCL = null; PCB = false; pcLoad(d); }; return; }
+    if (!P || P.error) { $('main').innerHTML = pcMatrix(d) + '<div class="card note" style="margin-top:8px">Số liệu 4M / Thongsomay / ảnh chưa đọc cần deploy Code.gs v672 (làm sau khi ngồi máy).</div>'; return; }
     var C = P.cnt || {}, N = { ts: '✅ Đã điện tử hoá', read: '🟡 Ảnh đã đọc, chưa vào bảng', unread: '🟠 Có ảnh, chưa đọc', none: '🔴 Chưa có ảnh' }, pc = function (v) { return P.n4m ? Math.round(100 * v / P.n4m) + '%' : '–'; };
     var tile = function (k, c) { return '<div data-f="' + k + '" style="flex:1;min-width:46%;padding:8px;border-radius:10px;background:' + c + ';' + (PCF === k ? 'outline:2px solid #1e40af;' : '') + '"><b style="font-size:22px">' + (C[k] || 0) + '</b> <small>' + pc(C[k] || 0) + '</small><div class="note">' + N[k] + '</div></div>'; };
     var L = (P.rows || []).filter(function (x) { return PCF === 'all' || x.st === PCF; });
-    $('main').innerHTML = '<div class="card"><b>📊 Điện tử hoá thông số</b><div class="note">Cập nhật ' + esc(P.at || '') + '</div>' +
+    $('main').innerHTML = '<div class="card"><b>📊 Điện tử hoá thông số</b><div class="note">Cập nhật ' + esc(P.at || '') + ' <button id="pcR">↻ Đọc lại</button></div>' +
       '<div style="margin:6px 0"><b>' + P.n4m + '</b> kiện 4M có đổi thông số · <b>' + P.nTs + '</b> bản ghi trong bảng Thongsomay · <b>' + P.nSets + '</b> bộ ảnh (<b style="color:#c2410c">' + P.nSetsUnread + '</b> chưa đọc)</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tile('ts', '#dcfce7') + tile('read', '#fef9c3') + tile('unread', '#ffedd5') + tile('none', '#fee2e2') + '</div>' +
       '<div style="margin-top:8px"><button data-f="all" class="' + (PCF === 'all' ? 'pri' : '') + '">Tất cả (' + P.n4m + ')</button></div></div>' +
@@ -666,6 +672,7 @@
       (L.length ? '<table><thead><tr><th>Mã</th><th>Máy</th><th>Ngày</th><th>TT</th></tr></thead><tbody>' + L.slice(0, 200).map(function (x) { return '<tr><td>' + esc(x.code) + '<br><small class="note">' + esc(x.desc) + '</small></td><td>' + esc(x.mc) + '</td><td>' + esc(x.date) + '</td><td>' + (N[x.st] || '').slice(0, 2) + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Không có.</div>') + '</div>' +
       pcMatrix(d) + '<div class="card" style="margin-top:8px"><b>Mã + máy đang chạy (60 ngày) chưa có bộ thông số: ' + P.nMiss + ' / ' + P.running + '</b>' +
       (P.miss && P.miss.length ? '<table><thead><tr><th>Mã</th><th>Máy</th><th>SL input</th></tr></thead><tbody>' + P.miss.slice(0, 100).map(function (x) { return '<tr><td>' + esc(x.code) + '</td><td>' + esc(x.mc) + '</td><td>' + Number(x.qty).toLocaleString('vi-VN') + '</td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Đủ cả.</div>') + '</div>';
+    if ($('pcR')) $('pcR').onclick = function () { PCL = null; PCB = false; pcLoad(d); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (e) { e.onclick = function () { PCF = e.getAttribute('data-f'); drawPc(d); }; });
   }
   // ⚡ Quick report: khuôn đang chạy hôm nay (sản lượng tháng, FOH, shot × cav) + số máy có KH / đang chạy / đang điều chỉnh
