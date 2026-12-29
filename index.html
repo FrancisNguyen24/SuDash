@@ -107,7 +107,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v680</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v681</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -217,7 +217,7 @@
     showAt();
     var d = S.data, m = $('main');
     if (!d && S.tab !== 'q') { m.innerHTML = '<p>Chưa có dữ liệu. Bấm <b>⚙ Cài đặt</b> dán link + khoá rồi <b>Lưu & cập nhật</b>.</p>'; return; }
-    if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'mm') drawMm(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'tp') drawTp(d); else if (S.tab === 'pc') drawPc(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
+    if (S.tab === 'il') drawIl(d); else if (S.tab === 'inv') drawInv(d); else if (S.tab === 'log') drawLog(d); else if (S.tab === 'ov') drawOv(d); else if (S.tab === 'is') drawIs(d); else if (S.tab === 'st') drawSt(d); else if (S.tab === 'pl') drawPl(d); else if (S.tab === 'eq') drawEq(d); else if (S.tab === 'pu') drawPu(d); else if (S.tab === 'hs') drawHs(d); else if (S.tab === 'ev') drawEv(d); else if (S.tab === 'mm') drawMm(d); else if (S.tab === 'qk') drawQk(d); else if (S.tab === 'ts') drawTs(d); else if (S.tab === 'tp') drawTp(d); else if (S.tab === 'pc') drawPc(d); else if (S.tab === 'rp') drawRp(d); else if (S.tab === 'pd') drawPd(d); else if (S.tab === 'in') drawIn(d); else if (S.tab === 'q') drawQ(); else drawK30(d);
   }
   function bar(extra) {
     return '<div class="bar"><input type="search" id="q" placeholder="Tìm…" value="' + esc(S.q) + '">' + (extra || '') + '</div>';
@@ -263,7 +263,7 @@
   function goTab(t) { S.tab = t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x.dataset.t === t ? 'on' : ''; }); syncNav(); draw(); try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ } }
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
   function openMore() {
-    var T = [['pc', '📊 Tiến độ điện tử hoá TS'], ['tp', '🔢 Nhập thông số'], ['qk', '⚡ Quick report'], ['mm', '📋 Master máy & thiết bị'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
+    var T = [['il', '📋 Danh sách IPMMC / 4M'], ['pc', '📊 Tiến độ điện tử hoá TS'], ['tp', '🔢 Nhập thông số'], ['qk', '⚡ Quick report'], ['mm', '📋 Master máy & thiết bị'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
     $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid" style="margin-top:10px">' + T.map(function (x) { return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
     $('mNo').onclick = function () { $('dlgM').close(); };
     $('mBody').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { $('dlgM').close(); goTab(b.dataset.g); } };
@@ -690,6 +690,34 @@
     if ($('pcR')) $('pcR').onclick = function () { PCL = null; PCB = false; pcLoad(d); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (e) { e.onclick = function () { PCF = e.getAttribute('data-f'); drawPc(d); }; });
   }
+  // 📋 Danh sách IPMMC / 4M (dùng chung dữ liệu với Dash) + thông số đã nhập + ảnh đã đọc
+  var ILL = null, ILB = false, ILF = 'all', ILQ = '';
+  function ilLoad(d) { if (ILB) return; ILB = true; ILL = { loading: 1 }; drawIl(d); rd('getIpmList').then(function (r) { ILL = r; ILB = false; drawIl(d); }).catch(function (e) { ILL = { error: e.message }; ILB = false; drawIl(d); }); }
+  function drawIl(d) {
+    if (!ILL) { ilLoad(d); return; }
+    if (ILL.loading) { $('main').innerHTML = '<div class="card note">⏳ Đang đọc Danh sách IPMMC từ hệ thống… (có thể mất 20–60 giây)</div>'; return; }
+    if (ILL.error) { $('main').innerHTML = '<div class="card" style="color:#b91c1c">❌ ' + esc(ILL.error) + '<div class="note">Nếu báo “chưa được phép đọc” là Code.gs v677 chưa deploy.</div><button id="ilR">↻ Thử lại</button></div>'; $('ilR').onclick = function () { ILL = null; ILB = false; ilLoad(d); }; return; }
+    var P = PCL && !PCL.error && !PCL.loading ? PCL : d.pc, best = {}, ord = { ts: 3, read: 2, unread: 1, none: 0 };
+    ((P && P.rows) || []).forEach(function (x) { var k = String(x.code).toUpperCase(); if (!best[k] || ord[x.st] > ord[best[k]]) best[k] = x.st; });
+    var L = (ILL.list || []).map(function (x) { x.ph = best[String(x.item).toUpperCase()] || ''; return x; });
+    var f = { nopar: function (x) { return !x.pTime; }, wait: function (x) { return x.nPend > 0; }, iso: function (x) { return x.isoBad > 0; }, unread: function (x) { return x.ph === 'unread' || x.ph === 'read'; }, full: function (x) { return x.pTime && !x.pDraft && !x.nPend && !x.isoBad; }, all: function () { return true; } };
+    var cnt = function (k) { return L.filter(f[k]).length; }, q = norm(ILQ);
+    var tile = function (k, t, c) { return '<div data-f="' + k + '" style="flex:1;min-width:30%;padding:8px;border-radius:10px;background:' + c + ';' + (ILF === k ? 'outline:2px solid #1e40af;' : '') + '"><b style="font-size:22px">' + cnt(k) + '</b><div class="note">' + t + '</div></div>'; };
+    var R = L.filter(f[ILF]).filter(function (x) { return !q || norm(x.item + ' ' + x.iso + ' ' + x.name + ' ' + x.mc).indexOf(q) >= 0; });
+    var ph = { ts: '', read: '🟡 ảnh đã đọc, chưa vào bảng', unread: '🟠 có ảnh, chưa đọc', none: '🔴 chưa có ảnh' };
+    $('main').innerHTML = '<div class="card"><b>📋 Danh sách IPMMC / 4M</b> <span class="note">cập nhật ' + esc(ILL.at || '') + ' · ' + L.length + ' IPMMC</span> <button id="ilR">↻</button>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + tile('nopar', '🔴 Thiếu thông số', '#fee2e2') + tile('wait', '⏳ Chờ ban hành', '#fef3c7') + tile('iso', '📘 Lệch ISO', '#e0e7ff') + tile('unread', '🟠 Ảnh chưa vào bảng', '#ffedd5') + tile('full', '✅ Đã đủ', '#dcfce7') + tile('all', 'Tất cả', '#f1f5f9') + '</div>' +
+      '<input id="ilQ" placeholder="Tìm mã / IPMMC / máy…" value="' + esc(ILQ) + '" style="margin-top:8px;width:100%"></div>' +
+      '<div class="card" style="margin-top:8px"><span class="note">' + R.length + ' dòng' + (R.length > 150 ? ' (hiện 150 đầu)' : '') + '</span>' +
+      (R.length ? '<table><thead><tr><th>IPMMC · Mã</th><th>Máy</th><th>Tình trạng</th></tr></thead><tbody>' + R.slice(0, 150).map(function (x) {
+        return '<tr><td><b>' + esc(x.iso) + '</b> ' + esc(x.item) + '<br><small class="note">' + esc(x.name || '') + ' · Rev ' + esc(x.ver || '0') + (x.rel ? ' · Release ' + esc(x.rel) : '') + '</small></td><td>' + esc(x.mc) + (x.cav ? '<br><small class="note">' + esc(x.cav) + ' cav</small>' : '') + '</td><td><small>' +
+          (x.pTime ? '✅ TS ' + esc(x.pTime) + (x.pDraft ? ' (mới, chưa ban hành)' : '') : '🔴 chưa có thông số') + (ph[x.ph] ? '<br>' + ph[x.ph] : '') + (x.nPend ? '<br>⏳ ' + x.nPend + ' chờ ban hành' : '') + (x.isoBad ? '<br>📘 lệch ISO' : '') + '</small></td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Không có.</div>') + '</div>';
+    $('ilR').onclick = function () { ILL = null; ILB = false; PCL = null; PCB = false; ilLoad(d); };
+    $('ilQ').oninput = function () { ILQ = this.value; var s = this.selectionStart; drawIl(d); var e = $('ilQ'); e.focus(); try { e.setSelectionRange(s, s); } catch (x) {} };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (e) { e.onclick = function () { ILF = e.getAttribute('data-f'); drawIl(d); }; });
+    if (!P && !PCL) pcLoad2(d);
+  }
+  function pcLoad2(d) { if (PCB) return; PCB = true; PCL = { loading: 1 }; rd('getParamCoverage').then(function (r) { PCL = r; PCB = false; if (S.tab === 'il') drawIl(d); }).catch(function (e) { PCL = { error: e.message }; PCB = false; }); }
   // ⚡ Quick report: khuôn đang chạy hôm nay (sản lượng tháng, FOH, shot × cav) + số máy có KH / đang chạy / đang điều chỉnh
   function drawQk(d) {
     var Q = d.qk || {}, L = Q.list || [], M = HUB().machines || [], n = function (v) { return Number(v || 0).toLocaleString('vi-VN'); };
