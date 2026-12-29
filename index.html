@@ -29,6 +29,61 @@
   body.mx a, body.mx .note, body.mx small { color:#00c030 !important; }
   body.mx ::placeholder { color:#087a25 !important; }
   body.mx .tpk { font-size:24px; }
+  /* 🟤 Theme Cozy: viền nâu dày, bóng cứng dưới đáy, nền kem – gọn, thống nhất, thư giãn */
+  body.cz { --b:#6e2427; --bg:#f6eee4; --line:#d9c4ae; --grn:#2f8f7e; --red:#b4312d; --amb:#c2851b; --ink:#4a2a1b; --bd:#6b4428; --cream:#fffaf2; --teal:#3e9a8c;
+    background:var(--bg); color:var(--ink); font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand","Segoe UI",system-ui,sans-serif; font-weight:600; }
+  body.cz * { scrollbar-width:thin; }
+  body.cz header { background:var(--bg); border-bottom:none; padding-bottom:4px; }
+  body.cz header h1 { color:var(--b); font-weight:800; letter-spacing:.2px; }
+  body.cz .chip { background:#f3dfb8; color:#7a4b12; border-radius:999px; padding:3px 10px; font-weight:700; }
+  body.cz .chip.ok { background:#cfeee6; color:#1d6b5d; } body.cz .chip.err { background:#f8d6d2; color:#8c211d; } body.cz .chip.wait { background:#f8e7b6; color:#7a4b12; }
+  body.cz button, body.cz select, body.cz input, body.cz textarea { color:var(--ink); }
+  body.cz button { background:var(--cream); border:2.5px solid var(--bd); border-radius:999px; padding:6px 14px; font-weight:800; box-shadow:0 3px 0 var(--bd); transition:transform .06s, box-shadow .06s; }
+  body.cz button:active { transform:translateY(3px); box-shadow:0 0 0 var(--bd); }
+  body.cz button.pri, body.cz .seg button.on { background:var(--teal); color:#fff; border-color:var(--bd); }
+  body.cz button:disabled { opacity:.5; }
+  body.cz input, body.cz select, body.cz textarea, body.cz .frm input, body.cz .frm select, body.cz .frm textarea, body.cz dialog input, body.cz dialog select, body.cz .bar input[type=search] { background:#fff; border:2.5px solid var(--bd); border-radius:16px; box-shadow:inset 0 2px 0 rgba(107,68,40,.12); color:var(--ink); font-weight:600; }
+  body.cz ::placeholder { color:#a98c76; }
+  body.cz nav button { border-radius:999px; background:var(--cream); border-bottom:2.5px solid var(--bd); }
+  body.cz nav button.on { background:var(--b); color:#fff; }
+  body.cz main { background:transparent; border:none; padding:6px 2px; }
+  body.cz .bar { background:transparent; }
+  body.cz .note, body.cz small { color:#8a6a55; font-weight:600; }
+  /* khối số liệu đầu trang: nền đỏ rượu + chip kem */
+  body.cz .cards { background:var(--b); border:3px solid var(--bd); border-radius:26px; box-shadow:0 5px 0 var(--bd); padding:10px; gap:8px; }
+  body.cz .cards .card { background:var(--cream); border:none; border-radius:16px; box-shadow:0 3px 0 rgba(0,0,0,.28); color:var(--ink); padding:8px 8px; text-align:center; font-weight:700; }
+  body.cz .cards .card b { display:block; font-size:24px; font-weight:800; color:var(--b); }
+  body.cz .card, body.cz .qm, body.cz .qk3 div, body.cz .qi, body.cz .tpc { background:var(--cream); border:2.5px solid var(--bd); border-radius:20px; box-shadow:0 4px 0 var(--bd); color:var(--ink); }
+  body.cz .qi.err { background:#fbe3df; border-color:#a63a35; }
+  body.cz .qh b { color:var(--b); } body.cz .qc { background:#f3dfb8; color:#7a4b12; border-radius:999px; } body.cz .qr { border-top:2px dotted var(--line); } body.cz .qr span { color:#8a6a55; }
+  body.cz .qbar, body.cz .bar2 { background:#ecdcc8; border-radius:999px; } body.cz .qbar div, body.cz .bar2 i { border-radius:999px; }
+  body.cz .qk h3 { color:var(--b); font-weight:800; text-transform:none; font-size:15px; letter-spacing:0; }
+  body.cz .mv span { background:#f3dfb8; color:#7a4b12; border-radius:999px; }
+  /* bảng / thẻ máy */
+  body.cz table { border-collapse:separate; border-spacing:0; }
+  body.cz th { background:var(--b); color:#fff; border:none; }
+  body.cz td { border-bottom:2px dotted var(--line); }
+  body.cz tr.low td { background:#fbe3df; } body.cz tr.warn td { background:#fbefc9; }
+  body.cz .st-run { color:#1d6b5d; font-weight:800; } body.cz .st-stop { color:var(--red); font-weight:800; }
+  body.cz dialog { background:var(--cream); border:3px solid var(--bd); border-radius:26px; box-shadow:0 6px 0 var(--bd); color:var(--ink); }
+  body.cz dialog label, body.cz .frm label { color:#8a6a55; font-weight:700; }
+  body.cz #toast { background:var(--bd); color:#fff; border-radius:999px; font-weight:700; } body.cz #toast.err { background:#a63a35; }
+  body.cz a { color:#1d6b5d; }
+  @media (max-width:700px) {
+    body.cz header { padding:10px 12px 4px; } body.cz header button { padding:6px 14px; box-shadow:0 3px 0 var(--bd); }
+    body.cz #bnav { background:var(--cream); border-top:3px solid var(--bd); box-shadow:0 -2px 0 rgba(107,68,40,.15); }
+    body.cz #bnav button { background:none; border:none; box-shadow:none; color:#8a6a55; font-weight:800; border-radius:0; }
+    body.cz #bnav button.on { color:var(--b); }
+    body.cz #bnav button.mid i { background:var(--b); border:3px solid var(--bd); box-shadow:0 4px 0 var(--bd); }
+    body.cz #bnav button:active { transform:none; }
+    body.cz tr { background:var(--cream); border:2.5px solid var(--bd); border-radius:20px; box-shadow:0 4px 0 var(--bd); margin-bottom:12px; padding:10px 12px; }
+    body.cz .tiles tr { padding:10px 12px; } body.cz .tiles td:first-child { font-size:19px; color:var(--b); font-weight:800; }
+    body.cz tr.low { background:#fbe3df; border-color:#a63a35; } body.cz tr.warn { background:#fbefc9; border-color:#c2851b; }
+    body.cz td { border:none; } body.cz td::before { color:#a98c76; }
+    body.cz .bar { padding:6px 2px; } body.cz #fSaveBar { background:var(--bg); border-top:2px dotted var(--line); }
+    body.cz dialog { border-radius:26px 26px 0 0; }
+  }
+  body.cz .tiles td.st-run, body.cz .tiles td.st-stop { }
   :root { --b:#1e3a8a; --bg:#f1f5f9; --line:#e2e8f0; --red:#dc2626; --grn:#15803d; --amb:#d97706; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.35 "Segoe UI",Arial,sans-serif; background:var(--bg); color:#0f172a; }
@@ -107,7 +162,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v681</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v682</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -142,7 +197,7 @@
   <label>Khoá ghi (để nhập liệu – lấy cùng chỗ với Khoá)</label><input id="cWKey" placeholder="24 ký tự">
   <label>Người nhập (chọn tên của bạn trong danh sách)</label><select id="cWho"></select>
   <label>Tự cập nhật mỗi (phút)</label><input id="cMin" type="number" min="1" max="120" value="5">
-  <label>Giao diện</label><select id="cTh"><option value="">Sáng (mặc định)</option><option value="mx">🟩 Matrix – nền đen, chữ xanh</option></select>
+  <label>Giao diện</label><select id="cTh"><option value="cz">🟤 Cozy – kem & nâu, bo tròn (mặc định)</option><option value="">Sáng (xanh dương cũ)</option><option value="mx">🟩 Matrix – nền đen, chữ xanh</option></select>
   <p class="note">Dữ liệu lưu ngay trong trình duyệt của máy này, mở lại là có (kể cả khi mất mạng). SuDash chỉ đọc, không ghi gì về hệ thống.</p>
   <div style="display:flex;gap:8px;justify-content:flex-end;"><button id="cClr">Xóa dữ liệu đã lưu</button><button id="cNo">Đóng</button><button class="pri" id="cOk">Lưu & cập nhật</button></div>
 </dialog>
@@ -173,7 +228,8 @@
       .then(function (j) { if (!j || !j.ok) { var er = new Error((j && j.error) || 'Lỗi không rõ'); er.srv = true; throw er; } return j; });
   }
   function rd(fn, args) { return post({ act: 'read', fn: fn, args: args || [] }).then(function (j) { return j.res; }); }
-  function thApply() { var on = false; try { on = localStorage.getItem('sdTheme') === 'mx'; } catch (e) { /* bỏ qua */ } document.body.classList.toggle('mx', on); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', on ? '#000000' : '#1e3a8a'); }
+  function thGet() { var t = null; try { t = localStorage.getItem('sdTheme'); } catch (e) { /* bỏ qua */ } return t === null ? 'cz' : t; }
+  function thApply() { var t = thGet(); document.body.classList.toggle('mx', t === 'mx'); document.body.classList.toggle('cz', t === 'cz'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t === 'mx' ? '#000000' : t === 'cz' ? '#f6eee4' : '#1e3a8a'); }
   thApply(); document.getElementById('cTh').onchange = function () { try { localStorage.setItem('sdTheme', this.value); } catch (e) { /* bỏ qua */ } thApply(); };
   var busy = false;
   function setSt(t, k) { var e = $('st'); e.textContent = t; e.className = 'chip ' + (k || ''); }
@@ -950,7 +1006,7 @@
   $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; goTab(b.dataset.t); };
   $('bnav').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.b === 'more') openMore(); else goTab(b.dataset.b); };
   $('bRef').onclick = function () { refresh(true); };
-  $('bCfg').onclick = function () { try { $('cTh').value = localStorage.getItem('sdTheme') || ''; } catch (e) { /* bỏ qua */ } $('cUrl').value = CFG.url || ''; $('cKey').value = CFG.key || ''; $('cMin').value = CFG.min || 5; $('cWKey').value = CFG.wkey || ''; var mem = (HUB().members || []).map(function (m) { return m.name; }); if (CFG.who && mem.indexOf(CFG.who) < 0) mem.unshift(CFG.who); $('cWho').innerHTML = '<option value="">– Chưa chọn –</option>' + mem.map(function (n) { return '<option' + (n === CFG.who ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); $('dlg').showModal(); };
+  $('bCfg').onclick = function () { $('cTh').value = thGet(); $('cUrl').value = CFG.url || ''; $('cKey').value = CFG.key || ''; $('cMin').value = CFG.min || 5; $('cWKey').value = CFG.wkey || ''; var mem = (HUB().members || []).map(function (m) { return m.name; }); if (CFG.who && mem.indexOf(CFG.who) < 0) mem.unshift(CFG.who); $('cWho').innerHTML = '<option value="">– Chưa chọn –</option>' + mem.map(function (n) { return '<option' + (n === CFG.who ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join(''); $('dlg').showModal(); };
   $('cNo').onclick = function () { $('dlg').close(); };
   $('cOk').onclick = function () { CFG.url = $('cUrl').value.trim(); CFG.key = $('cKey').value.trim(); CFG.min = Math.max(1, +$('cMin').value || 5); CFG.wkey = $('cWKey').value.trim(); CFG.who = $('cWho').value.trim(); localStorage.setItem('sdCfg', JSON.stringify(CFG)); $('dlg').close(); schedule(); refresh(true); };
   $('cClr').onclick = function () { dbDel('bundle').then(function () { S.data = null; draw(); }); };
