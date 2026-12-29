@@ -84,6 +84,12 @@
     body.cz dialog { border-radius:26px 26px 0 0; }
   }
   body.cz .tiles td.st-run, body.cz .tiles td.st-stop { }
+  .mgrid.mg3 { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .mg3 button { min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; height:84px; padding:6px 4px; line-height:1.15; text-align:center; }
+  .mg3 button i { font-style:normal; font-size:26px; } .mg3 button span { font-size:12.5px; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; max-width:100%; overflow:hidden; white-space:normal; word-break:keep-all; overflow-wrap:break-word; }
+  body.cz .mg3 button { border-radius:20px; box-shadow:0 4px 0 var(--bd); }
+  body.cz .seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; } body.cz .seg button { width:100%; min-height:44px; padding:6px 8px; line-height:1.15; font-size:14px; }
+  body.cz .seg button:last-child:nth-child(odd) { grid-column:1/-1; }
+  @media (max-width:700px) { body.cz header { flex-wrap:nowrap; gap:6px; } body.cz header h1 { font-size:17px; white-space:nowrap; } body.cz #st { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:0 1 auto; font-size:11px; } body.cz header button { padding:6px 12px; flex:0 0 auto; } body.cz #ver { font-size:11px; padding:2px 8px; } }
   :root { --b:#1e3a8a; --bg:#f1f5f9; --line:#e2e8f0; --red:#dc2626; --grn:#15803d; --amb:#d97706; }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.35 "Segoe UI",Arial,sans-serif; background:var(--bg); color:#0f172a; }
@@ -162,7 +168,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v682</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v683</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -320,7 +326,7 @@
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
   function openMore() {
     var T = [['il', '📋 Danh sách IPMMC / 4M'], ['pc', '📊 Tiến độ điện tử hoá TS'], ['tp', '🔢 Nhập thông số'], ['qk', '⚡ Quick report'], ['mm', '📋 Master máy & thiết bị'], ['pd', '📦 Sản phẩm'], ['st', '⏱ Giờ dừng'], ['pl', '📅 Kế hoạch'], ['eq', '🧰 Thiết bị'], ['pu', '🛒 Mua hàng'], ['ev', '🗓 Sự kiện'], ['ts', '📷 Nạp ảnh thông số'], ['rp', '📄 Report'], ['hs', '✅ Chờ duyệt'], ['log', '📜 Nhật ký kho'], ['k30', '🔩 30K khuôn'], ['q', '📤 Hàng đợi' + (Q.length ? ' (' + Q.length + ')' : '')]];
-    $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid" style="margin-top:10px">' + T.map(function (x) { return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
+    $('mBody').innerHTML = '<b>Thêm</b><div class="mgrid mg3" style="margin-top:10px">' + T.map(function (x) { var sp = x[1].indexOf(' '), ic = x[1].slice(0, sp), nm = ({ il: 'IPMMC / 4M', pc: 'Điện tử hoá', tp: 'Thông số máy', qk: 'Quick report', mm: 'Master máy', pd: 'Sản phẩm', st: 'Giờ dừng', pl: 'Kế hoạch', eq: 'Thiết bị', pu: 'Mua hàng', ev: 'Sự kiện', ts: 'Nạp ảnh TS', rp: 'Report', hs: 'Chờ duyệt', log: 'Nhật ký kho', k30: '30K khuôn' })[x[0]] || x[1].slice(sp + 1); return '<button data-g="' + x[0] + '" class="' + (S.tab === x[0] ? 'pri' : '') + '"><i>' + ic + '</i><span>' + nm + '</span></button>'; }).join('') + '</div><div style="text-align:right;margin-top:12px"><button id="mNo">Đóng</button></div>';
     $('mNo').onclick = function () { $('dlgM').close(); };
     $('mBody').onclick = function (e) { var b = e.target.closest('[data-g]'); if (b) { $('dlgM').close(); goTab(b.dataset.g); } };
     $('dlgM').showModal();
