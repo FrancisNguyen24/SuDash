@@ -168,7 +168,7 @@
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v684</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v685</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -754,7 +754,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (e) { e.onclick = function () { PCF = e.getAttribute('data-f'); drawPc(d); }; });
   }
   // 📋 Danh sách IPMMC / 4M (dùng chung dữ liệu với Dash) + thông số đã nhập + ảnh đã đọc
-  var ILL = null, ILB = false, ILF = 'all', ILQ = '';
+  var ILL = null, ILB = false, ILF = 'all', ILQ = '', ILV = 'ls', ILO = null, ILOB = false;
   function ilLoad(d) { if (ILB) return; ILB = true; ILL = { loading: 1 }; drawIl(d); rd('getIpmList').then(function (r) { ILL = r; ILB = false; drawIl(d); }).catch(function (e) { ILL = { error: e.message }; ILB = false; drawIl(d); }); }
   function drawIl(d) {
     if (!ILL) { ilLoad(d); return; }
@@ -770,18 +770,47 @@
     var ph = { ts: '', read: '🟡 ảnh đã đọc, chưa vào bảng', unread: '🟠 có ảnh, chưa đọc', none: '🔴 chưa có ảnh' };
     $('main').innerHTML = '<div class="card"><b>📋 Danh sách IPMMC / 4M</b> <span class="note">cập nhật ' + esc(ILL.at || '') + ' · ' + L.length + ' IPMMC</span> <button id="ilR">↻</button>' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + tile('nopar', '🔴 Thiếu thông số', '#fee2e2') + tile('wait', '⏳ Chờ ban hành', '#fef3c7') + tile('iso', '📘 Lệch ISO', '#e0e7ff') + tile('unread', '🟠 Ảnh chưa vào bảng', '#ffedd5') + tile('full', '✅ Đã đủ', '#dcfce7') + tile('all', 'Tất cả', '#f1f5f9') + '</div>' +
-      '<input id="ilQ" placeholder="Tìm mã / IPMMC / máy…" value="' + esc(ILQ) + '" style="margin-top:8px;width:100%"></div>' +
-      '<div class="card" style="margin-top:8px"><span class="note">' + R.length + ' dòng' + (R.length > 150 ? ' (hiện 150 đầu)' : '') + '</span>' +
+      '<div class="seg" style="margin:8px 0 0"><button data-v="ls" class="' + (ILV === 'ls' ? 'on' : '') + '">Danh sách</button><button data-v="no" class="' + (ILV === 'no' ? 'on' : '') + '">Theo số IPMMC</button></div><input id="ilQ" placeholder="Tìm mã / IPMMC / máy…" value="' + esc(ILQ) + '" style="margin-top:8px;width:100%"></div>' +
+      (ILV === 'no' ? ilNoHtml(R) : '') + (ILV === 'no' ? '<div style="display:none">' : '') + '<div class="card" style="margin-top:8px"><span class="note">' + R.length + ' dòng' + (R.length > 150 ? ' (hiện 150 đầu)' : '') + '</span>' +
       (R.length ? '<table><thead><tr><th>IPMMC · Mã</th><th>Máy</th><th>Tình trạng</th></tr></thead><tbody>' + R.slice(0, 150).map(function (x) {
         return '<tr data-ip="' + L.indexOf(x) + '" style="cursor:pointer"><td><b>' + esc(x.iso) + '</b> ' + esc(x.item) + '<br><small class="note">' + esc(x.name || '') + ' · Rev ' + esc(x.ver || '0') + (x.rel ? ' · Release ' + esc(x.rel) : '') + '</small></td><td>' + esc(x.mc) + (x.cav ? '<br><small class="note">' + esc(x.cav) + ' cav</small>' : '') + '</td><td><small>' +
-          (x.pTime ? '✅ TS ' + esc(x.pTime) + (x.pDraft ? ' (mới, chưa ban hành)' : '') : '🔴 chưa có thông số') + (ph[x.ph] ? '<br>' + ph[x.ph] : '') + (x.nPend ? '<br>⏳ ' + x.nPend + ' chờ ban hành' : '') + (x.isoBad ? '<br>📘 lệch ISO' : '') + ' <b style="color:var(--bd,#999)">›</b></small></td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Không có.</div>') + '</div>';
-    $('main').onclick = function (e) { var r = e.target.closest('[data-ip]'); if (r) ilOpen(L[+r.dataset.ip], P, d); };
-    $('ilR').onclick = function () { ILL = null; ILB = false; PCL = null; PCB = false; ilLoad(d); };
+          (x.pTime ? '✅ TS ' + esc(x.pTime) + (x.pDraft ? ' (mới, chưa ban hành)' : '') : '🔴 chưa có thông số') + (ph[x.ph] ? '<br>' + ph[x.ph] : '') + (x.nPend ? '<br>⏳ ' + x.nPend + ' chờ ban hành' : '') + (x.isoBad ? '<br>📘 lệch ISO' : '') + ' <b style="color:var(--bd,#999)">›</b></small></td></tr>'; }).join('') + '</tbody></table>' : '<div class="note">Không có.</div>') + '</div>' + (ILV === 'no' ? '</div>' : '');
+    $('main').onclick = function (e) { var r = e.target.closest('[data-ip]'); if (r) { ilOpen(L[+r.dataset.ip], P, d); return; } var r2 = e.target.closest('[data-ip2]'); if (r2) { var kk = r2.getAttribute('data-ip2'); ilOpen(L.filter(function (y) { return y.iso + '|' + y.item === kk; })[0], P, d); } };
+    $('ilR').onclick = function () { ILL = null; ILB = false; PCL = null; PCB = false; ILO = null; ILOB = false; ilLoad(d); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (e) { e.onclick = function () { ILV = e.getAttribute('data-v'); drawIl(d); }; });
+    if (ILV === 'no' && !ILO && !ILOB) ilOffLoad(d);
     $('ilQ').oninput = function () { ILQ = this.value; var s = this.selectionStart; drawIl(d); var e = $('ilQ'); e.focus(); try { e.setSelectionRange(s, s); } catch (x) {} };
     Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), function (e) { e.onclick = function () { ILF = e.getAttribute('data-f'); drawIl(d); }; });
     if (!P && !PCL) pcLoad2(d);
   }
 
+  function ilOffLoad(d) { ILOB = true; ILO = { loading: 1 }; rd('ipmOffList').then(function (r) { ILO = r; ILOB = false; if (S.tab === 'il') drawIl(d); }).catch(function () { ILO = { list: [], err: 1 }; ILOB = false; if (S.tab === 'il') drawIl(d); }); }
+  function ilVN(v) { v = String(v || '').trim().toUpperCase(); return !v || v === '0' ? 0 : v.charCodeAt(0) - 64; }
+  function ilOffOf(x) { return ((ILO && ILO.list) || []).filter(function (e) { return String(e.no) === String(x.iso); }).sort(function (a, b) { return ilVN(a.rev) - ilVN(b.rev); }); }
+  // trạng thái ban hành chính thức của 1 IPMMC: ok / nofile / wait / draft
+  function ilStat(x) { var O = ilOffOf(x), cur = x.ver || '', last = O[O.length - 1]; return x.nPend ? 'wait' : last && ilVN(last.rev) >= ilVN(cur) ? 'ok' : x.rel ? 'nofile' : 'draft'; }
+  var IL_LB = { ok: '✔ Đã chính thức', wait: '⏳ Chờ ban hành', nofile: '⚠ Chưa có file chính thức', draft: '⏳ Chưa ban hành' }, IL_CL = { ok: '#15803d', wait: '#b45309', nofile: '#b91c1c', draft: '#b45309' };
+  // chuỗi bản chính thức A → B → C (ngày + lịch sử các bản trước)
+  function ilChain(x) {
+    var O = ilOffOf(x); if (ILO && ILO.loading) return '<div class="note">⏳ đang đọc kho chính thức…</div>';
+    if (!O.length) return '<div class="note" style="color:#b45309">📘 Chưa có file chính thức trong kho</div>';
+    return '<div style="font-size:12px;line-height:1.5"><b>📘 Bản chính thức (' + O.length + '):</b>' + O.map(function (e, i) {
+      var pv = O.slice(0, i).map(function (q) { return q.rev || '0'; });
+      return '<div style="padding-left:8px">' + (i === O.length - 1 ? '<b>' : '') + 'Rev ' + esc(e.rev || '0') + (i === O.length - 1 ? ' (hiện hành)</b>' : '') + ' · ' + (e.eff ? esc(e.eff) : 'chưa rõ ngày') + (pv.length ? ' · <span class="note">lịch sử: ' + pv.map(esc).join(', ') + '</span>' : ' · <span class="note">bản đầu</span>') + '</div>'; }).join('') + '</div>';
+  }
+  // 🔢 xem theo số IPMMC gốc: 10 → 10-1, 10-2…
+  function ilNoHtml(R) {
+    var nn = function (v) { var m = String(v || '').split('-'); return [parseInt(m[0], 10) || 1e9, parseInt(m[1], 10) || 0]; }, G = {};
+    R.forEach(function (x) { var b = String(x.iso || '').split('-')[0] || '?'; (G[b] = G[b] || []).push(x); });
+    var keys = Object.keys(G).sort(function (a, b) { return nn(a)[0] - nn(b)[0]; }).slice(0, 120);
+    if (!keys.length) return '<div class="card note" style="margin-top:8px">Không có.</div>';
+    return keys.map(function (k) {
+      var A = G[k].sort(function (a, b) { return nn(a.iso)[1] - nn(b.iso)[1]; }), c = {};
+      A.forEach(function (x) { var t = ilStat(x); c[t] = (c[t] || 0) + 1; });
+      return '<div class="card" style="margin-top:8px"><b>📘 IPMMC ' + esc(k) + '</b> <span class="note">· ' + A.length + ' bản' + (c.ok ? ' · <span style="color:#15803d">✔ ' + c.ok + '</span>' : '') + (c.nofile ? ' · <span style="color:#b91c1c">⚠ ' + c.nofile + '</span>' : '') + (c.wait ? ' · <span style="color:#b45309">⏳ ' + c.wait + '</span>' : '') + '</span>' +
+        A.map(function (x) { var t = ilStat(x); return '<div data-ip2="' + esc(x.iso) + '|' + esc(x.item) + '" style="padding:8px 0;border-top:1px dashed #d9c9b4;cursor:pointer"><b>' + esc(x.iso) + '</b> · ' + esc(x.item) + ' · MC' + esc(x.mc) + (x.cav ? ' · ' + esc(x.cav) + ' cav' : '') + '<br><span class="note">Rev ' + esc(x.ver || '0') + (x.rel ? ' · ban hành ' + esc(x.rel) : '') + '</span> <span style="color:' + IL_CL[t] + ';font-weight:700">' + IL_LB[t] + '</span>' + (x.nPend ? ' <small>(' + x.nPend + ' kiện 4M)</small>' : '') + '<br>' + ilChain(x) + '</div>'; }).join('') + '</div>';
+    }).join('');
+  }
   function ilOpen(x, P, d) {
     if (!x) return;
     var N = { ts: '✅ Đã điện tử hoá', read: '🟡 Ảnh đã đọc, chưa vào bảng', unread: '🟠 Có ảnh, chưa đọc', none: '🔴 Chưa có ảnh' }, code = String(x.item).toUpperCase();
@@ -790,7 +819,7 @@
     var mc1 = String(x.mc || '').split(/[^0-9A-Za-z]+/).filter(Boolean)[0] || '';
     $('iBody').innerHTML = '<div style="font-size:12px;color:#8a6d55">IPMMC ' + esc(x.iso) + ' · Rev ' + esc(x.ver || '0') + (x.rel ? ' · Release ' + esc(x.rel) : '') + '</div>' +
       '<div style="font-size:20px;font-weight:800;margin:2px 0">' + esc(x.item) + '</div><div class="note">' + esc(x.name || '') + '</div>' +
-      '<div style="margin:8px 0"><span class="note">Máy:</span> <b>' + esc(x.mc || '–') + '</b>' + (x.cav ? ' · <b>' + esc(x.cav) + ' cav</b>' : '') + '</div>' +
+      '<div style="margin:6px 0"><span style="color:' + IL_CL[ilStat(x)] + ';font-weight:700">' + IL_LB[ilStat(x)] + '</span></div>' + ilChain(x) + '<div style="margin:8px 0"><span class="note">Máy:</span> <b>' + esc(x.mc || '–') + '</b>' + (x.cav ? ' · <b>' + esc(x.cav) + ' cav</b>' : '') + '</div>' +
       '<div style="margin-top:6px">' +
       chk(x.pTime ? (x.pDraft ? 2 : 1) : 0, 'Thông số 4M' + (x.pTime ? ': ' + esc(x.pTime) : ': chưa có'), x.pDraft ? 'Bản mới, chưa ban hành' : (x.pTime ? '' : 'Cần nhập thông số máy cho mã này')) +
       chk(x.nPend ? 2 : 1, x.nPend ? x.nPend + ' mục chờ ban hành' : 'Không có mục chờ ban hành', '') +
@@ -804,7 +833,8 @@
     $('iTp').onclick = function () { $('dlgI').close(); try { TP.mc = mc1; } catch (e) {} goTab('tp'); };
     $('iTs').onclick = function () { $('dlgI').close(); goTab('ts'); };
     $('dlgI').onclick = function (e) { if (e.target === $('dlgI')) $('dlgI').close(); };
-    $('dlgI').showModal();
+    if (!$('dlgI').open) $('dlgI').showModal();
+    if (!ILO && !ILOB) { ILOB = true; ILO = { loading: 1 }; rd('ipmOffList').then(function (r) { ILO = r; ILOB = false; if ($('dlgI').open) ilOpen(x, P, d); }).catch(function () { ILO = { list: [], err: 1 }; ILOB = false; }); }
   }
   function pcLoad2(d) { if (PCB) return; PCB = true; PCL = { loading: 1 }; rd('getParamCoverage').then(function (r) { PCL = r; PCB = false; if (S.tab === 'il') drawIl(d); }).catch(function (e) { PCL = { error: e.message }; PCB = false; }); }
   // ⚡ Quick report: khuôn đang chạy hôm nay (sản lượng tháng, FOH, shot × cav) + số máy có KH / đang chạy / đang điều chỉnh
