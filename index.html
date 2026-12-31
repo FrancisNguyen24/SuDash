@@ -164,11 +164,27 @@
     #toast { bottom:calc(84px + env(safe-area-inset-bottom)); }
     .seg button { flex:1 1 auto; } td > .v { flex:1; min-width:0; } .frm { padding-bottom:12px; } .frm input[type=file] { height:auto; padding:10px; } .frm textarea { min-height:90px; }
   }
+  /* 🗺 Tổng quan: sơ đồ máy + cột 7 ngày */
+  .ovx { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; margin-bottom:12px; } .ovh { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; } .ovh > b { font-size:16px; }
+  .ovx #q { width:100%; padding:7px 12px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:10px; }
+  .ovg { display:grid; grid-template-columns:repeat(auto-fill,minmax(42px,1fr)); gap:6px; }
+  button.ovc, body.cz button.ovc { position:relative; aspect-ratio:1; min-width:0; min-height:0; padding:0; border-radius:10px; font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:none; color:#2e1a10; }
+  body.cz button.ovc { border:2px solid var(--bd); } .ovc i { position:absolute; top:0; right:4px; font-style:normal; font-size:11px; line-height:1.2; } .ovc.dim { opacity:.22; }
+  .s-run, body.cz button.s-run { background:#7fcfa3; } .s-change, body.cz button.s-change { background:#b9e08a; } .s-adjust, body.cz button.s-adjust { background:#f5c65b; } .s-stop, body.cz button.s-stop { background:#f0a26b; } .s-plan, body.cz button.s-plan { background:#9cc0f5; } .s-idle, body.cz button.s-idle { background:#e9dccb; }
+  .s-down, body.cz button.s-down { background:#b4312d; color:#fff; }
+  .ovls { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } button.ovl, body.cz button.ovl { border:1.5px solid var(--line); border-radius:999px; box-shadow:none; padding:5px 10px; font-size:12.5px; font-weight:600; background:none; min-height:32px; } body.cz button.ovl.on, button.ovl.on { border-color:var(--b); background:#f3dfb8; }
+  .ovl i { display:inline-block; width:11px; height:11px; border-radius:4px; margin-right:5px; vertical-align:-1px; } .ovt { border-radius:999px; padding:3px 12px; font-weight:700; font-size:13px; } .ovt:not(.s-down) { color:#2e1a10; }
+  .ovbs { display:flex; gap:6px; align-items:flex-end; height:122px; } .ovb { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; } .ovb span { font-size:11.5px; font-weight:700; } .ovb u { display:block; width:100%; max-width:46px; border-radius:7px 7px 2px 2px; } .ovb small { font-size:11px; }
+  .ovb u.ok { background:#4fae80; } .ovb u.mid { background:#efb73e; } .ovb u.lo { background:#c9544d; } .ovb u.now { background:repeating-linear-gradient(45deg,#bfae9a 0 5px,#ddd0bf 5px 10px); }
+  .ovks { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-bottom:12px; } button.ovk, body.cz button.ovk { border-radius:14px; padding:8px 2px; display:flex; flex-direction:column; align-items:center; min-width:0; } .ovk b { font-size:20px; line-height:1.15; } .ovk span { font-size:11px; font-weight:600; line-height:1.15; text-align:center; }
+  body.cz button.ovk.r { background:#fbdcd8; } body.cz button.ovk.y { background:#fbeabb; } body.cz button.ovk.b { background:#dde8fa; }
+  body.cz .ovx { background:var(--cream); border:2.5px solid var(--bd); border-radius:20px; box-shadow:0 4px 0 var(--bd); padding:12px; } body.cz .ovh > b { color:var(--b); }
+  body.mx .ovx { background:#020a04 !important; } body.mx button.ovc.s-run, body.mx .ovl i.s-run { background:#0b5d22 !important; } body.mx button.ovc.s-down, body.mx .ovl i.s-down { background:#7a1010 !important; } body.mx button.ovc.s-adjust, body.mx .ovl i.s-adjust, body.mx button.ovc.s-stop, body.mx .ovl i.s-stop { background:#5c4a00 !important; } body.mx .ovbs .ovb u[class] { background-color:#0b7a2a !important; } body.mx main .ovx .ovbs .ovb u.ok, body.mx main .ovx .ovbs .ovb u.mid, body.mx main .ovx .ovbs .ovb u.lo { background-color:#0b7a2a !important; box-shadow:inset 0 0 0 99px #0b7a2a; } .ovb u.none { background:#ddd0bf; }
 </style>
 </head>
 <body>
 <header>
-  <h1>⚡ SuDash</h1><span class="chip" id="ver">v686</span>
+  <h1>⚡ SuDash</h1><span class="chip" id="ver">v694</span>
   <span id="st" class="chip">Đang mở…</span>
   <span id="at" class="chip"></span>
   <span style="flex:1"></span>
@@ -320,19 +336,69 @@
   var SOLD_RE = /đã\s*bán|da\s*ban|\bsold\b|thanh\s*l[ýy]|disposed|scrap/i;
   function hidGet() { try { return JSON.parse(localStorage.getItem('sdHideMc') || '{}') || {}; } catch (e) { return {}; } }
   function hidSet(o) { try { localStorage.setItem('sdHideMc', JSON.stringify(o)); } catch (e) { /* bỏ qua */ } }
-  function isHid(m, H) { return !!H[m.mc] || SOLD_RE.test(String(m.mst || '')); }
+  function mcN(v) { return String(v == null ? '' : v).toUpperCase().replace(/^MC\s*/, '').replace(/^0+(?=\d)/, ''); }
+  function mstOf(m) { if (m.mst) return String(m.mst); var L = (S.data && S.data.mm) || [], k = mcN(m.mc); if (!Array.isArray(L)) return ''; for (var i = 0; i < L.length; i++) if (mcN(L[i].key || L[i].no) === k) return String(L[i].st || ''); return ''; }
+  function isHid(m, H) { return !!H[m.mc] || SOLD_RE.test(mstOf(m)); }
   function drawHidList() {
     var M = HUB().machines || [], H = hidGet(), el = $('cMc'); if (!el) return;
-    el.innerHTML = M.length ? M.map(function (m) { return '<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" data-mc="' + esc(m.mc) + '"' + (isHid(m, H) ? ' checked' : '') + (SOLD_RE.test(String(m.mst || '')) ? ' disabled' : '') + ' style="width:auto"> <span>' + esc(m.label || m.mc) + (m.mst ? ' <small class="note">(' + esc(m.mst) + ')</small>' : '') + '</span></label>'; }).join('') : '<div class="note">Chưa có dữ liệu máy – cập nhật xong rồi mở lại.</div>';
+    el.innerHTML = M.length ? M.map(function (m) { return '<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><input type="checkbox" data-mc="' + esc(m.mc) + '"' + (isHid(m, H) ? ' checked' : '') + (SOLD_RE.test(mstOf(m)) ? ' disabled' : '') + ' style="width:auto"> <span>' + esc(m.label || m.mc) + (mstOf(m) ? ' <small class="note">(' + esc(mstOf(m)) + ')</small>' : '') + '</span></label>'; }).join('') : '<div class="note">Chưa có dữ liệu máy – cập nhật xong rồi mở lại.</div>';
     Array.prototype.forEach.call(el.querySelectorAll('[data-mc]'), function (c) { c.onchange = function () { var o = hidGet(); if (c.checked) o[c.getAttribute('data-mc')] = 1; else delete o[c.getAttribute('data-mc')]; hidSet(o); if (S.tab === 'ov') draw(); }; });
   }
+  // 🗺 Tổng quan: sơ đồ ô máy + cột đạt kế hoạch 7 ngày + số việc đang mở
+  var OV_ST = { run: 'Đang chạy', change: 'Đổi khuôn', adjust: 'Có defect', down: 'Sự cố', stop: 'Có KH, chưa có SL', plan: 'Có kế hoạch', idle: 'Không có KH' };
+  function ovState(m, h) {
+    if (OV_ST[m.state] && m.state !== 'idle') return m.state === 'run' && m.change ? 'change' : m.state;
+    var k = mcN(m.mc);
+    if ((h.incidents || []).some(function (x) { return x.mc && mcN(x.mc) === k; })) return 'down';
+    if ((h.plans || []).some(function (x) { return x.dk === h.today && mcN(x.mc) === k; })) return 'plan';
+    return 'idle';
+  }
   function drawOv(d) {
-    var h = HUB(), HH = hidGet(), M0 = h.machines || [], M = M0.filter(function (m) { return !isHid(m, HH); }), nHid = M0.length - M.length, inc = (h.incidents || []).length, df = (h.defects || []).length, low = (h.lowStock || []).length, pw = h.purWaiting || 0, hs = (d.hs && d.hs.wait) ? d.hs.wait.length : 0;
-    var q = norm(S.q), L = M.filter(function (m) { return !q || norm(m.mc + ' ' + m.label + ' ' + m.item + ' ' + m.note).indexOf(q) >= 0; });
-    var card = function (t, n, tab) { return '<div class="card" data-go="' + tab + '"><b>' + n + '</b>' + t + '</div>'; };
-    $('main').innerHTML = '<div class="cards">' + card('Sự cố đang mở', inc, 'is') + card('Defect đang mở', df, 'is') + card('Kho sắp hết', low, 'inv') + card('PR chờ duyệt', pw, 'pu') + card('Hồ sơ chờ duyệt', hs, 'hs') + '</div>' + bar('<span class="note">' + L.length + ' máy' + (nHid ? ' (ẩn ' + nHid + ' máy đã bán · ⚙ Cài đặt để đổi)' : '') + ' · cập nhật ' + esc(h.todayText || '') + '</span>') +
-      '<table class="tiles"><thead><tr><th>Máy</th><th>Mã đang chạy</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>' + (L.map(function (m) { return '<tr><td><b>' + esc(m.label || m.mc) + '</b></td><td>' + esc(m.item) + (m.planned ? ' <span class="note">(kế hoạch)</span>' : '') + '</td><td class="' + (/run|chay|chạy/i.test(m.state) ? 'st-run' : /stop|dung|dừng|idle/i.test(m.state) ? 'st-stop' : '') + '">' + esc(m.state) + '</td><td>' + esc(m.note) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="note">Chưa có dữ liệu máy.</td></tr>') + '</tbody></table>';
-    bind(draw); $('main').onclick = function (e) { var g = e.target.closest('[data-go]'); if (g) goTab(g.dataset.go); };
+    var h = HUB(), HH = hidGet(), M0 = h.machines || [], M = M0.filter(function (m) { return !isHid(m, HH); }), nHid = M0.length - M.length, q = norm(S.q), cnt = {};
+    var cells = M.map(function (m) {
+      var st = ovState(m, h); cnt[st] = (cnt[st] || 0) + 1;
+      var hit = (!q || norm(m.mc + ' ' + m.label + ' ' + m.item + ' ' + m.note).indexOf(q) >= 0) && (!S.ovF || S.ovF === st);
+      return '<button class="ovc s-' + st + (hit ? '' : ' dim') + '" data-mc="' + esc(m.mc) + '" aria-label="' + esc((m.label || m.mc) + ' ' + OV_ST[st]) + '">' + esc(mcN(m.label || m.mc)) + (st === 'down' ? '<i>!</i>' : st === 'change' ? '<i>⇄</i>' : '') + '</button>';
+    }).join('');
+    if (S.ovF && !cnt[S.ovF]) { S.ovF = ''; return drawOv(d); }
+    var lg = Object.keys(OV_ST).filter(function (k) { return cnt[k]; }).map(function (k) { return '<button class="ovl' + (S.ovF === k ? ' on' : '') + '" data-f="' + k + '"><i class="s-' + k + '"></i>' + OV_ST[k] + ' <b>' + cnt[k] + '</b></button>'; }).join('');
+    var T = (h.trend || []).slice(-7), full = T.filter(function (t) { return t.dk !== h.today && t.pct != null; });
+    var avg = full.length ? Math.round(full.reduce(function (a, t) { return a + t.pct; }, 0) / full.length) : null;
+    var bars = T.map(function (t) { var no = t.pct == null, v = no ? 0 : Math.round(t.pct); return '<div class="ovb"><span>' + (no ? '–' : v + '%') + '</span><u class="' + (no ? 'none' : t.dk === h.today ? 'now' : v >= 95 ? 'ok' : v >= 80 ? 'mid' : 'lo') + '" style="height:' + Math.max(3, Math.min(100, v) * 0.8) + 'px"></u><small>' + (t.dk === h.today ? 'Nay' : esc(t.d)) + '</small></div>'; }).join('');
+    var card = function (t, n, tab, c) { return '<button class="ovk ' + (n ? c : '') + '" data-go="' + tab + '"><b>' + n + '</b><span>' + t + '</span></button>'; };
+    var hs = (d.hs && d.hs.wait) ? d.hs.wait.length : 0;
+    $('main').innerHTML =
+      '<div class="ovx"><div class="ovh"><b>Sơ đồ máy</b><span class="note">' + M.length + ' máy' + (nHid ? ' · ẩn ' + nHid : '') + ' · ' + esc(h.todayText || '') + '</span></div>' +
+      '<input type="search" id="q" placeholder="Tìm máy / mã hàng…" value="' + esc(S.q) + '">' +
+      (M.length ? '<div class="ovg">' + cells + '</div><div class="ovls">' + lg + '</div>' : '<div class="note">Chưa có dữ liệu máy.</div>') +
+      (h.mErr ? '<div class="note" style="margin-top:6px">⚠ Dashboard không tính được trạng thái máy: ' + esc(h.mErr) + '</div>' : M.length && cnt.idle === M.length ? '<div class="note" style="margin-top:6px">Chưa nhận được kế hoạch hay sản lượng hôm nay của máy nào.</div>' : '') + '</div>' +
+      '<div class="ovx"><div class="ovh"><b>Đạt kế hoạch 7 ngày</b><span class="note">' + (avg == null ? '' : 'trung bình ' + avg + '%') + '</span></div>' + (T.length ? '<div class="ovbs">' + bars + '</div>' : '<div class="note">Chưa có số liệu 7 ngày (cần Code.gs v694).</div>') + '</div>' +
+      '<div class="ovks">' + card('Sự cố', (h.incidents || []).length, 'is', 'r') + card('Defect', (h.defects || []).length, 'is', 'y') + card('Kho sắp hết', (h.lowStock || []).length, 'inv', 'y') + card('PR chờ', h.purWaiting || 0, 'pu', 'b') + card('Chờ duyệt', hs, 'hs', 'b') + '</div>';
+    bind(draw);
+    $('main').onclick = function (e) {
+      var g = e.target.closest('[data-go]'); if (g) { goTab(g.dataset.go); return; }
+      var f = e.target.closest('[data-f]'); if (f) { S.ovF = S.ovF === f.dataset.f ? '' : f.dataset.f; draw(); return; }
+      var c = e.target.closest('.ovc'); if (c) ovOpen(M.filter(function (m) { return String(m.mc) === c.dataset.mc; })[0]);
+    };
+  }
+  /** chạm 1 ô máy: mã đang chạy, sự cố, defect, kế hoạch + nhảy sang nhập thông số / ẩn máy */
+  function ovOpen(m) {
+    if (!m) return;
+    var h = HUB(), k = mcN(m.mc), st = ovState(m, h), same = function (x) { return mcN(x.mc || x.label) === k; };
+    var I = (h.incidents || []).filter(same), D = (h.defects || []).filter(same), P = (h.plans || []).filter(same), ms = mstOf(m);
+    var sec = function (t, L, f) { return L.length ? '<div style="margin-top:10px"><b>' + t + ' (' + L.length + ')</b>' + L.map(function (x) { return '<div style="padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px">' + f(x) + '</div>'; }).join('') + '</div>' : ''; };
+    $('iBody').innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">' + esc(m.label || m.mc) + '</b><span class="ovt s-' + st + '">' + OV_ST[st] + '</span></div>' +
+      '<div style="margin-top:6px">Mã hàng: <b>' + esc(m.item || '–') + '</b></div>' + (m.note ? '<div class="note">' + esc(m.note) + '</div>' : '') + (ms ? '<div class="note">Tình trạng trong Master: ' + esc(ms) + '</div>' : '') +
+      sec('🛠 Sự cố đang mở', I, function (x) { return esc(x.issue) + '<div class="note">' + esc(x.startText) + (x.hours ? ' · ' + nf(x.hours) + ' giờ' : '') + '</div>'; }) +
+      sec('⚠ Defect đang mở', D, function (x) { return esc(x.defect) + '<div class="note">' + esc(x.partCode) + ' · ' + esc(x.dateText) + '</div>'; }) +
+      sec('📅 Kế hoạch', P, function (x) { return esc(x.dateText) + ' · ' + esc(x.item) + ' · <b>' + nf(x.qty) + '</b>'; }) +
+      '<div class="mgrid" style="margin-top:12px"><button id="oTp" class="pri">🔢 Nhập thông số</button>' + (I.length || D.length ? '<button id="oIs">🛠 Mở Sự cố</button>' : '') + '<button id="oHi">🙈 Ẩn máy này</button><button id="oNo">Đóng</button></div>';
+    var close = function () { $('dlgI').close(); };
+    $('oNo').onclick = close; $('oTp').onclick = function () { close(); TP.mc = m.mc; goTab('tp'); };
+    if ($('oIs')) $('oIs').onclick = function () { close(); goTab('is'); };
+    $('oHi').onclick = function () { var o = hidGet(); o[m.mc] = 1; hidSet(o); close(); draw(); toast('Đã ẩn ' + (m.label || m.mc) + ' – bỏ ẩn trong ⚙ Cài đặt'); };
+    $('dlgI').onclick = function (e) { if (e.target === $('dlgI')) close(); };
+    $('dlgI').showModal();
   }
   function goTab(t) { S.tab = t; S.q = ''; S.show = 200; Array.prototype.forEach.call($('tabs').children, function (x) { x.className = x.dataset.t === t ? 'on' : ''; }); syncNav(); draw(); try { window.scrollTo(0, 0); } catch (e) { /* bỏ qua */ } }
   function syncNav() { Array.prototype.forEach.call($('bnav').children, function (b) { var k = b.dataset.b, on = k === S.tab || (k === 'more' && ['ov', 'is', 'in', 'inv'].indexOf(S.tab) < 0); b.className = (on ? 'on' : '') + (k === 'in' ? ' mid' : ''); }); }
